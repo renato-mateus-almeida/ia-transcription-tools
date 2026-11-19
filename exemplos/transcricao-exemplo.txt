@@ -1,0 +1,32 @@
+[00:00:00] Falante 1: Bom, pessoal, a ideia hoje é fechar o plano da migração do checkout para a API nova de pagamentos. Quero sair daqui com datas.
+[00:01:35] Falante 2: Do meu lado o client novo já está pronto em homologação. O que falta é decidir como a gente vira a chave.
+[00:02:15] Falante 1: Minha sugestão é não virar tudo de uma vez. A gente deixa a API antiga rodando em paralelo por duas semanas e libera por loja, com feature flag.
+[00:04:15] Falante 3: Concordo. Fica bem mais fácil de testar se der para ligar só para uma loja piloto.
+[00:04:50] Falante 1: Então fechado. Eu crio a flag checkout_nova_api no LaunchDarkly até quarta.
+[00:05:50] Falante 2: Outra coisa: hoje o timeout do gateway está em trinta segundos. Quando ele trava, o cliente fica esperando e às vezes clica de novo em pagar.
+[00:08:20] Falante 1: E aí gera cobrança duplicada.
+[00:08:50] Falante 3: Isso aparece toda semana no suporte. Se a gente baixar para oito segundos com retry, melhora muito.
+[00:10:10] Falante 2: Oito segundos com retry exponencial, três tentativas no máximo. Mas o retry só é seguro se tiver chave de idempotência. E dá para sobrescrever por loja com a variável payments gateway timeout ms override by store.
+[00:10:55] Falante 1: Então vamos usar idempotency key em todas as chamadas de cobrança, sem exceção. Bruno, dá para cobrir isso com teste de contrato no endpoint de charges?
+[00:12:45] Falante 3: Dá. Entrego os testes de contrato até sexta.
+[00:13:10] Falante 2: A chave a gente gera no cliente, um UUID v4, e guarda vinte e quatro horas no Redis.
+[00:14:20] Falante 1: Perfeito. E os estornos? A API nova muda bastante o fluxo de estorno.
+[00:16:40] Falante 3: Eu deixaria estorno para a próxima sprint. Já tem muita coisa mudando nessa.
+[00:17:30] Falante 2: Antes disso alguém precisa levantar quantos timeouts o gateway teve nos últimos trinta dias, para a gente ter uma base de comparação.
+[00:18:00] Falante 1: Boa. Fica anotado, depois a gente vê quem pega. Estorno então vai para a próxima sprint.
+[00:19:30] Falante 4: Sobre os webhooks: a proposta é colocar uma fila no RabbitMQ com dead-letter, para não perder notificação quando o nosso serviço cair. O que falhar três vezes vai para a dead-letter e dispara um alerta, e um job relê essa fila a cada quinze minutos e reenvia na ordem, logando cada tentativa com o order_id.
+[00:21:30] Falante 1: E o parcelado? A API nova aceita parcelado sem juros em todas as bandeiras?
+[00:22:10] Falante 2: Não sei. A documentação não deixa claro, vou ter que perguntar para o gateway.
+[00:23:15] Falante 1: Tá, deixa isso em aberto por enquanto.
+[00:23:50] Falante 4: Outra coisa que ajuda nos testes: log estruturado em JSON com o order_id em todos os eventos. Aí dá para rastrear um pedido inteiro no Datadog.
+[00:25:30] Falante 2: Eu posso atualizar o runbook de incidentes de pagamento com esse passo a passo.
+[00:26:15] Falante 1: Ótimo, isso ajuda muito quem estiver de plantão.
+[00:27:40] Falante 4: E no banco?
+[00:28:10] Falante 2: No post gree precisa de um índice novo em payments, por order_id e status, antes da migração. Senão a consulta de conciliação fica lenta. E tem que criar com create index concurrently, para não travar a tabela em produção.
+[00:29:10] Falante 1: Isso entra antes de tudo, então. Eu agendo a janela de deploy com o time de infra até dia vinte e sete.
+[00:31:05] Falante 3: Com o índice criado em produção antes, eu consigo rodar a regressão completa.
+[00:31:45] Falante 5: Só lembrando que mudar o timeout mexe no SLA que o financeiro acompanha.
+[00:32:40] Falante 1: Verdade. Precisa de aprovação deles, mas não sei quem aprova lá hoje.
+[00:33:55] Falante 5: Eu também não. Era o Marcos, mas ele mudou de área.
+[00:34:45] Falante 2: Então deixa como dúvida e a gente descobre até a próxima reunião.
+[00:35:20] Falante 1: Fechado. Recapitulando: flag até quarta, testes de contrato até sexta, janela de deploy até dia vinte e sete, estorno na próxima sprint. Obrigada, pessoal.
