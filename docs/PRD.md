@@ -128,7 +128,7 @@ Gravar uma reunião real de alguns minutos, conferir a nota, adicionar licença 
 Novo prompt com saída em dados (JSON validado por `--json-schema`), validação de horários e participantes e gravação em `Brutas/<nome>.json`.
 **Pronto quando:** uma transcrição de teste gera um JSON válido, com todas as seções, e todos os horários apontam para falas que existem.
 
-### T14 — Template HTML e renderização
+### T14 ✅ — Template HTML e renderização
 
 Template da Opção B (`templates/relatorio.html.j2`) com fonte embutida, `relatorio.py` (duração, barra de falantes, marcas de tempo), regras para dados grandes, modo escuro e impressão.
 **Pronto quando:** os dados de exemplo e um conjunto exagerado geram HTML que não referencia nada externo, não tem rolagem horizontal em 375 px nem em 1280 px, imprime bem e tem o visual aprovado pelo usuário.
