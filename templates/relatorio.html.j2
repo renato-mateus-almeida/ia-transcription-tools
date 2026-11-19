@@ -134,6 +134,7 @@ details[open] .chevron{transform:rotate(90deg)}
 footer{display:flex;flex-direction:column;gap:4px;margin-top:48px;padding-top:20px;border-top:1px solid var(--linha);font-size:13px;color:var(--texto-2)}
 footer span{overflow-wrap:anywhere}
 @media (prefers-reduced-motion: reduce){.chevron{transition:none}}
+@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
 
 /* Impressão: sempre claro, transcrição aberta, itens inteiros na página */
 @media print{
@@ -264,7 +265,7 @@ footer span{overflow-wrap:anywhere}
 
 <section class="transcricao" aria-label="Transcrição completa">
 <details id="transcricao">
-<summary><svg class="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg><span class="nome">Transcrição completa</span><span class="qtd">{{ qtd_falas }} falas, {{ duracao_texto }}</span></summary>
+<summary><svg class="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg><span class="nome">Transcrição completa</span><span class="qtd">{{ falas_texto }}, {{ duracao_texto }}</span></summary>
 <ol class="linhas">
 {% for l in linhas %}
 <li{% if l.ancora %} id="{{ l.ancora }}"{% endif %}><span class="hora">{{ l.hora }}</span><span class="falante"><span class="marca-resp {{ l.classe }}" aria-hidden="true"></span>{{ l.falante }}</span><span class="texto">{{ l.texto }}</span></li>

@@ -86,6 +86,17 @@ def test_cabecalho_com_data_por_extenso(notas_exemplo):
     assert "Ana (Falante 1)" in html or "Ana" in html
 
 
+def test_rolagem_suave_so_sem_pedido_de_movimento_reduzido(notas_exemplo):
+    html = renderizar(notas_exemplo, FALAS, **META)
+    assert "@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}" in html
+
+
+def test_uma_fala_no_singular(notas_exemplo):
+    html = renderizar(notas_exemplo, FALAS[:1], **META)
+    assert "1 falas" not in html
+    assert '<span class="qtd">1 fala</span>' in html and "1 fala, " in html
+
+
 def test_sem_falas_nao_quebra(notas_vazias):
     html = renderizar(notas_vazias, [], data_reuniao=DATA, duracao=None, arquivo_origem=None, gerado_em=DATA)
     assert "Transcrição completa" in html

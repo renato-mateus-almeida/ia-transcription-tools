@@ -236,6 +236,7 @@ def renderizar(notas: Notas, falas: list[Fala], *, data_reuniao: datetime, durac
                        "classe": _classe(cores.get(fala.rotulo, -1)), "texto": fala.texto})
 
     marcas = marcas_de_tempo(duracao_efetiva) if falas else []
+    falas_texto = f"{len(falas)} fala" if len(falas) == 1 else f"{len(falas)} falas"
     contexto = {
         "titulo": notas.titulo,
         "data_curta": f"{data_reuniao:%d/%m/%Y}",
@@ -248,6 +249,7 @@ def renderizar(notas: Notas, falas: list[Fala], *, data_reuniao: datetime, durac
         "duracao_texto": duracao_texto,
         "qtd_falantes": len(falantes),
         "qtd_falas": len(falas),
+        "falas_texto": falas_texto,
         "arquivo": _arquivo(arquivo_origem),
         "indice": [
             {"id": "sec-resumo", "nome": "Resumo executivo", "qtd": ""},
@@ -255,7 +257,7 @@ def renderizar(notas: Notas, falas: list[Fala], *, data_reuniao: datetime, durac
             {"id": "sec-tecnicos", "nome": "Pontos técnicos", "qtd": len(notas.pontos_tecnicos)},
             {"id": "sec-decisoes", "nome": "Decisões tomadas", "qtd": len(notas.decisoes)},
             {"id": "sec-duvidas", "nome": "Dúvidas em aberto", "qtd": len(notas.duvidas)},
-            {"id": "transcricao", "nome": "Transcrição", "qtd": f"{len(falas)} falas"},
+            {"id": "transcricao", "nome": "Transcrição", "qtd": falas_texto},
         ],
         "segmentos": [{"classe": _classe(s.cor), "left": f"{s.inicio_pct:.4f}", "width": f"{s.largura_pct:.4f}",
                        "titulo": s.titulo} for s in segmentos],
