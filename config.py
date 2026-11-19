@@ -56,6 +56,10 @@ CLAUDE_BIN = Path(os.getenv("CLAUDE_BIN") or "~/.local/bin/claude").expanduser()
 CLAUDE_TIMEOUT = int(os.getenv("CLAUDE_TIMEOUT") or 900)  # segundos (15 min)
 PROMPT_ARQUIVO = PROJETO_DIR / "prompt.md"
 
+# --- Relatório HTML ------------------------------------------------------------------------------
+TEMPLATES = PROJETO_DIR / "templates"
+FONTE_RELATORIO = TEMPLATES / "fontes" / "AtkinsonHyperlegibleNext-latin.woff2"  # SIL OFL 1.1
+
 # --- Credenciais (somente via .env; nunca escrever valores aqui) -------------
 HF_TOKEN = (os.getenv("HF_TOKEN") or "").strip()
 
