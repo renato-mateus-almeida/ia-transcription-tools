@@ -33,7 +33,7 @@ os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")     # ONNX Runtime (Microsof
 BASE_DIR = Path(os.getenv("TRANSCRICOES_DIR") or "~/Transcricoes").expanduser()
 ENTRADA = BASE_DIR / "Entrada"          # arquivos aguardando processamento
 BRUTAS = BASE_DIR / "Brutas"            # transcrições brutas
-NOTAS = BASE_DIR / "Notas"              # notas finais em Markdown
+NOTAS = BASE_DIR / "Notas"              # relatórios finais em HTML
 PROCESSADOS = BASE_DIR / "Processados"  # arquivos originais já tratados
 LOGS = BASE_DIR / "logs"                # logs do serviço
 PASTAS = (ENTRADA, BRUTAS, NOTAS, PROCESSADOS, LOGS)
