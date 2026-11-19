@@ -59,8 +59,8 @@ Nome: `AAAA-MM-DD_HHMM_nome-do-arquivo.md`. Seções: Resumo executivo; Decisõe
 
 ## 8. Tarefas
 
-São 16 tarefas, cada uma pode ser entregue inteira ao Claude Code. Cada uma tem um critério de pronto.
-As tarefas T13 a T16 trocam a nota em Markdown pelo relatório em HTML: o desenho está em
+São 17 tarefas, cada uma pode ser entregue inteira ao Claude Code. Cada uma tem um critério de pronto.
+As tarefas T13 a T17 trocam a nota em Markdown pelo relatório em HTML: o desenho está em
 `docs/alteracao-relatorio-html.md` e os passos em `docs/plano-relatorio-html.md`.
 
 ### T1 ✅ — Preparar o sistema
@@ -133,12 +133,17 @@ Novo prompt com saída em dados (JSON validado por `--json-schema`), validação
 Template da Opção B (`templates/relatorio.html.j2`) com fonte embutida, `relatorio.py` (duração, barra de falantes, marcas de tempo), regras para dados grandes, modo escuro e impressão.
 **Pronto quando:** os dados de exemplo e um conjunto exagerado geram HTML que não referencia nada externo, não tem rolagem horizontal em 375 px nem em 1280 px, imprime bem e tem o visual aprovado pelo usuário.
 
-### T15 — Integração no fluxo automático
+### T15 ✅ — Integração no fluxo automático
 
 `analise.py` gera o `.html` no lugar do `.md`, o observador passa o áudio (duração) e os dados são reaproveitados em nova tentativa.
 **Pronto quando:** jogar um MP3 em `Entrada` gera o `.html` em `Notas` sozinho; uma falha do Claude mantém a transcrição e é refeita no próximo início.
 
-### T16 — Exemplo e documentação
+### T16 — Player de áudio no relatório
+
+Player abaixo de "Transcrição completa" que toca o áudio guardado em `Processados` (o HTML só aponta para o arquivo, sem embuti-lo), destacando a fala que está tocando; clicar num horário posiciona o áudio naquele ponto. Se o áudio não estiver mais lá, o relatório avisa e continua funcionando.
+**Pronto quando:** um áudio processado pelo serviço gera um relatório cujo player toca o arquivo de `Processados` no Chrome e no Firefox, destaca a fala atual e mostra o aviso quando o áudio é removido.
+
+### T17 — Exemplo e documentação
 
 Relatório de exemplo com reunião fictícia em `exemplos/`, print no README, PRD e `CLAUDE.md` atualizados.
 **Pronto quando:** o README mostra o relatório de exemplo e nenhum dado real foi versionado.
