@@ -140,10 +140,13 @@ def gerar_dados(transcricao: Path, data: datetime | None = None, duracao: float 
     envelope = dados_reaproveitaveis(transcricao)
     if envelope is not None:
         log.info("Reaproveitando dados existentes: %s", config.relativo(destino))
-        faltando = {k: v for k, v in (("duracao", duracao), ("arquivo_origem", arquivo_origem))
-                    if v is not None and envelope.get(k) is None}
-        if faltando:
-            _gravar_envelope(destino, {**envelope, **faltando})
+        mudancas = {}
+        if duracao is not None and envelope.get("duracao") is None:
+            mudancas["duracao"] = duracao
+        if arquivo_origem and envelope.get("arquivo_origem") != arquivo_origem:
+            mudancas["arquivo_origem"] = arquivo_origem  # nome definitivo em Processados
+        if mudancas:
+            _gravar_envelope(destino, {**envelope, **mudancas})
         return destino
 
     inicio = time.monotonic()
@@ -178,15 +181,17 @@ def gerar_dados(transcricao: Path, data: datetime | None = None, duracao: float 
     return destino
 
 
-def gerar_nota(transcricao: Path, data: datetime | None = None, audio: Path | None = None) -> Path:
+def gerar_nota(transcricao: Path, data: datetime | None = None, audio: Path | None = None,
+               nome_final: str | None = None) -> Path:
     """Gera Notas/AAAA-MM-DD_HHMM_nome.html a partir da transcrição. Retorna o caminho do relatório.
 
     `data` é a data da reunião (no observador, a hora da gravação); por padrão, a do .txt. `audio`
-    (ainda em Entrada) dá a duração exata e o nome do arquivo de origem.
+    (ainda em Entrada) dá a duração exata; `nome_final` é o nome que ele terá em Processados, usado
+    pelo player do relatório (por padrão, o nome atual do áudio).
     """
     transcricao = Path(transcricao)
     duracao = duracao_do_audio(audio) if audio else None
-    dados = gerar_dados(transcricao, data, duracao, audio.name if audio else None)
+    dados = gerar_dados(transcricao, data, duracao, nome_final or (audio.name if audio else None))
     try:
         relatorio = gerar_html(dados)
     except (OSError, ValueError, KeyError) as e:

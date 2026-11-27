@@ -115,3 +115,39 @@ def test_gerar_html_sobrescreve_e_usa_duracao_do_json(pastas, bruto_valido):
 
 def test_nome_do_relatorio():
     assert nome_do_relatorio("reuniao", DATA) == "2026-11-18_1623_reuniao.html"
+
+
+def _envelope(pastas, bruto, arquivo_origem):
+    (config.BRUTAS / "reuniao.txt").write_text(TXT_EXEMPLO, encoding="utf-8")
+    dados = config.BRUTAS / "reuniao.json"
+    dados.write_text(json.dumps({"versao": 1, "data_reuniao": "2026-11-18T16:23:00", "duracao": 200.0,
+                                 "arquivo_origem": arquivo_origem, "notas": bruto}), encoding="utf-8")
+    return dados
+
+
+def test_player_aponta_para_o_audio_em_processados(pastas, bruto_valido):
+    html = gerar_html(_envelope(pastas, bruto_valido, "reunião de equipe.mp3")).read_text(encoding="utf-8")
+    assert '<audio id="player" controls preload="metadata" src="../Processados/reuni%C3%A3o%20de%20equipe.mp3">' in html
+    assert "Áudio não encontrado em Processados" in html
+
+
+def test_sem_audio_nao_tem_player(pastas, bruto_valido):
+    assert "<audio" not in gerar_html(_envelope(pastas, bruto_valido, None)).read_text(encoding="utf-8")
+
+
+def test_bloqueio_libera_so_midia_local(notas_exemplo):
+    html = renderizar(notas_exemplo, FALAS, **META)
+    politica = re.search(r'Content-Security-Policy" content="([^"]+)"', html).group(1)
+    assert "default-src 'none'" in politica
+    midia = re.search(r"media-src ([^;]+)", politica).group(1)
+    assert "http" not in midia and "*" not in midia
+
+
+def test_falas_tem_inicio_e_horario_clicavel(notas_exemplo):
+    html = renderizar(notas_exemplo, FALAS, **META)
+    assert 'data-inicio="95"' in html and '<a class="hora" href="#t-95">01:35</a>' in html
+
+
+def test_atributo_hidden_vence_o_css_do_player(notas_exemplo):
+    # o JS esconde o player com "hidden" quando o áudio falta; o display:block do CSS não pode vencer
+    assert "[hidden]{display:none !important}" in renderizar(notas_exemplo, FALAS, **META)

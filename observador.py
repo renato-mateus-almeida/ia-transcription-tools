@@ -104,14 +104,14 @@ def processar(arquivo: Path) -> bool:
             log.info("Reaproveitando transcrição existente: %s", config.relativo(txt))
         else:
             txt = transcrever(arquivo)
-        nota = gerar_nota(txt, data=data, audio=arquivo)  # o áudio ainda está em Entrada
+        destino = destino_livre(config.PROCESSADOS, arquivo.name)  # o player do relatório aponta para ele
+        nota = gerar_nota(txt, data=data, audio=arquivo, nome_final=destino.name)  # áudio ainda em Entrada
     except ErroAnalise:
         log.error("%s fica em Entrada; a transcrição será reaproveitada na próxima tentativa", arquivo.name)
         return False
     except Exception:
         log.exception("Falha ao processar %s; o arquivo fica em Entrada", arquivo.name)
         return False
-    destino = destino_livre(config.PROCESSADOS, arquivo.name)
     shutil.move(arquivo, destino)
     renomeado = f" | original renomeado: {config.relativo(destino)}" if destino.name != arquivo.name else ""
     log.info("Concluído %s em %.0fs | nota: %s%s",

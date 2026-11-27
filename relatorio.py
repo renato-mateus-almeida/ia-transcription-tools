@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import quote
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
@@ -195,8 +197,8 @@ def _arquivo(arquivo_origem: str | None) -> dict | None:
 
 
 def renderizar(notas: Notas, falas: list[Fala], *, data_reuniao: datetime, duracao: float | None,
-               arquivo_origem: str | None, gerado_em: datetime) -> str:
-    """HTML completo do relatório (Opção B)."""
+               arquivo_origem: str | None, gerado_em: datetime, audio_src: str | None = None) -> str:
+    """HTML completo do relatório (Opção B). `audio_src`: endereço relativo do áudio para o player."""
     falantes, segmentos, duracao_efetiva = montar_falantes(falas, duracao, notas.nomes)
     longa = duracao_efetiva >= 3600
     cores = {f.rotulo: f.cor for f in falantes}
@@ -231,7 +233,7 @@ def renderizar(notas: Notas, falas: list[Fala], *, data_reuniao: datetime, durac
     for fala in falas:
         ancora = None if fala.inicio in vistos else f"t-{fala.inicio}"  # id único por segundo
         vistos.add(fala.inicio)
-        linhas.append({"ancora": ancora, "hora": formatar_momento(fala.inicio, longa),
+        linhas.append({"ancora": ancora, "inicio": fala.inicio, "hora": formatar_momento(fala.inicio, longa),
                        "falante": notas.nomes.get(fala.rotulo, fala.rotulo),
                        "classe": _classe(cores.get(fala.rotulo, -1)), "texto": fala.texto})
 
@@ -279,8 +281,17 @@ def renderizar(notas: Notas, falas: list[Fala], *, data_reuniao: datetime, durac
              "itens": [{"texto": d.texto, "momento": momento(d.momento)} for d in notas.duvidas]},
         ],
         "linhas": linhas,
+        "audio_src": audio_src,
     }
     return _ambiente().get_template("relatorio.html.j2").render(**contexto)
+
+
+def _caminho_do_audio(arquivo_origem: str | None, relatorio: Path) -> str | None:
+    """Endereço relativo do relatório até o áudio em Processados (o HTML só aponta, não embute)."""
+    if not arquivo_origem:
+        return None
+    relativo = os.path.relpath(config.PROCESSADOS / arquivo_origem, Path(relatorio).parent)
+    return quote(relativo.replace(os.sep, "/"), safe="/")
 
 
 def gerar_html(dados_json: Path, destino: Path | None = None) -> Path:
@@ -291,11 +302,12 @@ def gerar_html(dados_json: Path, destino: Path | None = None) -> Path:
     data = datetime.fromisoformat(envelope["data_reuniao"])
     duracao = envelope.get("duracao")
     notas = normalizar_notas(envelope["notas"], falas, data, duracao)
-    html = renderizar(notas, falas, data_reuniao=data, duracao=duracao,
-                      arquivo_origem=envelope.get("arquivo_origem"), gerado_em=datetime.now())
     if destino is None:
         config.criar_pastas()
         destino = config.NOTAS / nome_do_relatorio(dados_json.stem, data)
+    origem = envelope.get("arquivo_origem")
+    html = renderizar(notas, falas, data_reuniao=data, duracao=duracao, arquivo_origem=origem,
+                      gerado_em=datetime.now(), audio_src=_caminho_do_audio(origem, destino))
     temporario = destino.with_suffix(".html.tmp")
     temporario.write_text(html, encoding="utf-8")
     temporario.replace(destino)  # grava inteiro ou nada
