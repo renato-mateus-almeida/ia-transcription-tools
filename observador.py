@@ -1,13 +1,13 @@
-"""Observador da pasta Entrada: transcreve, gera a nota e move o original para Processados.
+"""Observador da pasta Entrada: transcreve, gera o relatório HTML e move o original para Processados.
 
 É o programa que o serviço systemd executa (T10).
 Rodar:  venv/bin/python observador.py      (Ctrl+C para parar)
 
 - Detecta arquivos novos via inotify (watchdog), sem polling da pasta.
 - Processa um arquivo por vez, em ordem de chegada; ao iniciar, trata os pendentes.
-- Só move para Processados depois de transcrição e nota prontas. Em falha, o arquivo
+- Só move para Processados depois de transcrição e relatório prontos. Em falha, o arquivo
   fica em Entrada e é tentado de novo no próximo início (reaproveitando a transcrição
-  bruta, se ela já existir).
+  bruta e os dados do Claude, se já existirem).
 """
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ def destino_livre(pasta: Path, nome: str) -> Path:
 
 
 def processar(arquivo: Path) -> bool:
-    """Transcreve, gera a nota e move para Processados. Retorna True em caso de sucesso."""
+    """Transcreve, gera o relatório HTML e move para Processados. Retorna True em caso de sucesso."""
     if not esperar_copia(arquivo):
         log.info("%s não está mais disponível; ignorado", arquivo.name)
         return False
@@ -104,14 +104,14 @@ def processar(arquivo: Path) -> bool:
             log.info("Reaproveitando transcrição existente: %s", config.relativo(txt))
         else:
             txt = transcrever(arquivo)
-        nota = gerar_nota(txt, data=data)
+        destino = destino_livre(config.PROCESSADOS, arquivo.name)  # o player do relatório aponta para ele
+        nota = gerar_nota(txt, data=data, audio=arquivo, nome_final=destino.name)  # áudio ainda em Entrada
     except ErroAnalise:
         log.error("%s fica em Entrada; a transcrição será reaproveitada na próxima tentativa", arquivo.name)
         return False
     except Exception:
         log.exception("Falha ao processar %s; o arquivo fica em Entrada", arquivo.name)
         return False
-    destino = destino_livre(config.PROCESSADOS, arquivo.name)
     shutil.move(arquivo, destino)
     renomeado = f" | original renomeado: {config.relativo(destino)}" if destino.name != arquivo.name else ""
     log.info("Concluído %s em %.0fs | nota: %s%s",

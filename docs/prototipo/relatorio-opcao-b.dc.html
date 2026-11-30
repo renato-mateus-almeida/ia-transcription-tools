@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório de reunião, opção B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#18212D}a:hover{color:#2747A6}
+:focus-visible{outline:2px solid #2747A6;outline-offset:3px;border-radius:2px}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open] .chevron{transform:rotate(90deg)}
+.chevron{transition:transform .15s ease}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.indice a:hover .nome-secao{text-decoration:underline;text-underline-offset:3px}
+.tarefas{container-type:inline-size}
+@container (max-width: 680px){.cabecalho-tarefas{display:none !important}}
+@media (max-width: 899px){.indice{order:2}}
+@media (prefers-reduced-motion: reduce){.chevron{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #FFFFFF; color: #18212D; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+<main style="max-width: 1080px; margin: 0 auto; box-sizing: border-box; padding: 48px 24px 80px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 56px">
+
+<aside class="indice" style="display: flex; flex-direction: column; gap: 32px; flex: 1 1 232px; min-width: 0; font-size: 15px">
+<nav aria-labelledby="nav-titulo">
+<h2 id="nav-titulo" style="margin: 0 0 8px; font-size: 15px; line-height: 1.3; font-weight: 700">Nesta reunião</h2>
+<ol style="display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none">
+<sc-for list="{{indice}}" as="s" hint-placeholder-count="6">
+<li><a href="#{{s.id}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-top: 1px solid #E6E9E3; text-decoration: none; color: #18212D"><span class="nome-secao">{{s.nome}}</span><span style="color: #556070; font-variant-numeric: tabular-nums">{{s.qtd}}</span></a></li>
+</sc-for>
+</ol>
+</nav>
+<section aria-labelledby="sobre-titulo">
+<h2 id="sobre-titulo" style="margin: 0 0 12px; font-size: 15px; line-height: 1.3; font-weight: 700">Sobre a gravação</h2>
+<dl style="display: flex; flex-direction: column; gap: 10px; margin: 0">
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt style="color: #556070">Duração</dt><dd style="margin: 0; font-weight: 700">38 min</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt style="color: #556070">Falantes</dt><dd style="margin: 0; font-weight: 700">{{qtdFalantes}}</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt style="color: #556070">Falas</dt><dd style="margin: 0; font-weight: 700">{{qtdFalas}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><dt style="color: #556070">Arquivo</dt><dd title="{{arquivo}}" style="display: flex; min-width: 0; margin: 0"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{arquivoNome}}</span><span style="flex-shrink: 0">{{arquivoExt}}</span></dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt style="color: #556070">Gerado em</dt><dd style="margin: 0">18/11/2026, às 17:05</dd></div>
+</dl>
+</section>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0">
+
+<header style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 15px; color: #556070">Reunião de 18 de novembro de 2026, às 16:23</p>
+<h1 style="margin: 0; max-width: 30ch; font-size: clamp(30px, 4vw, 42px); line-height: 1.14; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere">Plano de migração do checkout para a nova API de pagamentos, com liberação por loja e revisão do timeout do gateway</h1>
+<figure style="display: flex; flex-direction: column; gap: 10px; margin: 20px 0 0">
+<figcaption style="font-size: 15px; font-weight: 700">Quem falou quando</figcaption>
+<div role="img" aria-label="{{rotuloLinha}}" style="display: flex; gap: 2px; height: 36px">
+<sc-for list="{{turnos}}" as="t" hint-placeholder-count="32">
+<div title="{{t.titulo}}" style="flex: {{t.dur}} 1 0px; min-width: 2px; background: {{t.cor}}; border-radius: 2px"></div>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; font-size: 13px; color: #556070; font-variant-numeric: tabular-nums">
+<div style="flex: 600 1 0px">0</div>
+<div style="flex: 600 1 0px">10 min</div>
+<div style="flex: 600 1 0px">20 min</div>
+<div style="flex: 480 1 0px; display: flex; justify-content: space-between"><span>30 min</span><span>38 min</span></div>
+</div>
+<ul style="display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px">
+<sc-for list="{{falantes}}" as="f" hint-placeholder-count="5">
+<li style="display: flex; align-items: center; gap: 8px; min-width: 0">
+<span aria-hidden="true" style="width: 12px; height: 12px; flex-shrink: 0; border-radius: 3px; background: {{f.cor}}"></span>
+<span style="overflow-wrap: anywhere"><strong style="font-weight: 700">{{f.nome}}</strong> <span style="color: #556070">{{f.rotulo}}</span></span>
+<span style="flex-shrink: 0; color: #556070; font-variant-numeric: tabular-nums">{{f.tempo}}</span>
+</li>
+</sc-for>
+</ul>
+</figure>
+</header>
+
+<section id="sec-resumo" aria-labelledby="h-resumo" style="margin-top: 40px; padding-top: 36px; border-top: 1px solid #DDE1DA; scroll-margin-top: 24px">
+<h2 id="h-resumo" style="margin: 0 0 14px; font-size: 24px; line-height: 1.25; font-weight: 800">Resumo executivo</h2>
+<p style="margin: 0; max-width: 68ch; font-size: 19px; line-height: 1.6">A reunião definiu o plano de migração do checkout para a nova API de pagamentos. A troca será gradual: as duas APIs rodam em paralelo por duas semanas e a nova é liberada loja a loja por feature flag. Para acabar com as cobranças duplicadas, o timeout do gateway cai de 30 s para 8 s, com retry seguro garantido por idempotency key. Estornos ficam para a próxima sprint, e duas questões dependem de terceiros: o parcelado sem juros e a aprovação do novo SLA pelo financeiro.</p>
+</section>
+</div>
+</div>
+
+<section id="sec-tarefas" class="tarefas" aria-labelledby="h-tarefas" style="margin-top: 40px; padding-top: 36px; border-top: 1px solid #DDE1DA; scroll-margin-top: 24px">
+<h2 id="h-tarefas" style="display: flex; align-items: baseline; gap: 10px; margin: 0 0 16px; font-size: 24px; line-height: 1.25; font-weight: 800">Tarefas <span style="font-size: 17px; font-weight: 500; color: #556070">{{qtdTarefas}}</span></h2>
+<div class="cabecalho-tarefas" aria-hidden="true" style="display: flex; gap: 14px; padding-bottom: 10px; border-bottom: 1.5px solid #18212D; font-size: 13px; font-weight: 700; color: #556070">
+<span style="width: 20px; flex-shrink: 0"></span>
+<div style="display: flex; gap: 6px 16px; flex: 1 1 auto; min-width: 0">
+<span style="flex: 1 1 320px">Tarefa</span>
+<div style="display: flex; gap: 16px; flex: 0 0 auto"><span style="width: 152px">Responsável</span><span style="width: 104px">Prazo</span><span style="width: 56px; text-align: right">Momento</span></div>
+</div>
+</div>
+<ul style="display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none">
+<sc-for list="{{tarefas}}" as="t" hint-placeholder-count="9">
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E6E9E3">
+<input type="checkbox" id="{{t.id}}" style="width: 20px; height: 20px; flex-shrink: 0; margin: 2px 0 0; accent-color: #18212D">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; flex: 1 1 auto; min-width: 0">
+<label for="{{t.id}}" style="flex: 1 1 320px; min-width: 0; font-size: 16px; line-height: 1.45; font-weight: 500; overflow-wrap: anywhere; cursor: pointer">{{t.descricao}}</label>
+<div style="display: flex; align-items: baseline; gap: 16px; flex: 0 0 auto; font-size: 14px; line-height: 1.4">
+<span style="display: flex; align-items: baseline; gap: 6px; width: 152px"><span aria-hidden="true" style="width: 8px; height: 8px; flex-shrink: 0; box-sizing: border-box; border-radius: 2px; background: {{t.cor}}; border: 1.5px solid {{t.borda}}"></span><span><span class="sr-only">Responsável: </span>{{t.responsavel}}</span></span>
+<span style="width: 104px; color: {{t.corPrazo}}"><span class="sr-only">Prazo: </span>{{t.prazo}}</span>
+<a href="#{{t.ancora}}" aria-label="Ver na transcrição, {{t.momento}}" title="Ver na transcrição" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; width: 56px; color: #556070; font-variant-numeric: tabular-nums"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"></circle><path d="M8 4.8V8l2.2 1.4"></path></svg>{{t.momento}}</a>
+</div>
+</div>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<section id="sec-tecnicos" aria-labelledby="h-tecnicos" style="margin-top: 40px; padding-top: 36px; border-top: 1px solid #DDE1DA; scroll-margin-top: 24px">
+<h2 id="h-tecnicos" style="display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 24px; line-height: 1.25; font-weight: 800">Pontos técnicos <span style="font-size: 17px; font-weight: 500; color: #556070">{{qtdPontos}}</span></h2>
+<dl style="display: flex; flex-direction: column; margin: 0">
+<sc-for list="{{pontos}}" as="p" hint-placeholder-count="8">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid #E6E9E3">
+<dt style="flex: 0 0 196px; min-width: 0; font-size: 16px; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere">{{p.tema}}</dt>
+<dd style="flex: 1 1 360px; min-width: 0; max-width: 70ch; margin: 0; font-size: 16px; line-height: 1.55; color: #2F3A47; overflow-wrap: anywhere">{{p.detalhe}} <a href="#{{p.ancora}}" aria-label="Ver na transcrição, {{p.momento}}" title="Ver na transcrição" style="display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; font-size: 14px; color: #556070; white-space: nowrap; font-variant-numeric: tabular-nums"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"></circle><path d="M8 4.8V8l2.2 1.4"></path></svg>{{p.momento}}</a></dd>
+</div>
+</sc-for>
+</dl>
+</section>
+
+<section id="sec-decisoes" aria-labelledby="h-decisoes" style="margin-top: 40px; padding-top: 36px; border-top: 1px solid #DDE1DA; scroll-margin-top: 24px">
+<h2 id="h-decisoes" style="display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 24px; line-height: 1.25; font-weight: 800">Decisões tomadas <span style="font-size: 17px; font-weight: 500; color: #556070">{{qtdDecisoes}}</span></h2>
+<ul style="display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none">
+<sc-for list="{{decisoes}}" as="d" hint-placeholder-count="4">
+<li style="display: flex; align-items: baseline; gap: 14px; padding: 12px 0; border-bottom: 1px solid #E6E9E3">
+<span aria-hidden="true" style="width: 8px; height: 8px; flex-shrink: 0; border-radius: 2px; background: #18212D; transform: translateY(-1px)"></span>
+<span style="flex: 1 1 auto; min-width: 0; max-width: 70ch; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere">{{d.texto}}</span>
+<a href="#{{d.ancora}}" aria-label="Ver na transcrição, {{d.momento}}" style="flex-shrink: 0; margin-left: auto; font-size: 14px; color: #556070; font-variant-numeric: tabular-nums">{{d.momento}}</a>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<section id="sec-duvidas" aria-labelledby="h-duvidas" style="margin-top: 40px; padding-top: 36px; border-top: 1px solid #DDE1DA; scroll-margin-top: 24px">
+<h2 id="h-duvidas" style="display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 24px; line-height: 1.25; font-weight: 800">Dúvidas em aberto <span style="font-size: 17px; font-weight: 500; color: #556070">{{qtdDuvidas}}</span></h2>
+<ul style="display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none">
+<sc-for list="{{duvidas}}" as="d" hint-placeholder-count="2">
+<li style="display: flex; align-items: baseline; gap: 14px; padding: 12px 0; border-bottom: 1px solid #E6E9E3">
+<span aria-hidden="true" style="width: 8px; height: 8px; flex-shrink: 0; box-sizing: border-box; border: 1.5px solid #18212D; border-radius: 50%; transform: translateY(-1px)"></span>
+<span style="flex: 1 1 auto; min-width: 0; max-width: 70ch; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere">{{d.texto}}</span>
+<a href="#{{d.ancora}}" aria-label="Ver na transcrição, {{d.momento}}" style="flex-shrink: 0; margin-left: auto; font-size: 14px; color: #556070; font-variant-numeric: tabular-nums">{{d.momento}}</a>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<section id="sec-transcricao" aria-label="Transcrição completa" style="margin-top: 40px; padding-top: 28px; border-top: 1px solid #DDE1DA; scroll-margin-top: 24px">
+<details>
+<summary style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px">
+<svg class="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+<span style="font-size: 20px; font-weight: 800">Transcrição completa</span>
+<span style="font-size: 15px; color: #556070">{{qtdFalas}} falas, 38 min</span>
+</summary>
+<ol style="display: flex; flex-direction: column; margin: 16px 0 0; padding: 0; list-style: none">
+<sc-for list="{{linhas}}" as="l" hint-placeholder-count="32">
+<li id="{{l.ancora}}" style="display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #EEF0EC; font-size: 15px; line-height: 1.55; scroll-margin-top: 24px">
+<span style="width: 48px; flex-shrink: 0; color: #556070; font-variant-numeric: tabular-nums">{{l.hora}}</span>
+<span style="display: flex; align-items: baseline; gap: 6px; width: 128px; flex-shrink: 0; min-width: 0; font-weight: 700; overflow-wrap: anywhere"><span aria-hidden="true" style="width: 8px; height: 8px; flex-shrink: 0; border-radius: 2px; background: {{l.cor}}"></span>{{l.falante}}</span>
+<span style="flex: 1 1 320px; min-width: 0; max-width: 72ch; overflow-wrap: anywhere">{{l.texto}}</span>
+</li>
+</sc-for>
+</ol>
+</details>
+</section>
+
+<footer style="display: flex; flex-direction: column; gap: 4px; margin-top: 48px; padding-top: 20px; border-top: 1px solid #DDE1DA; font-size: 13px; color: #556070">
+<span style="overflow-wrap: anywhere">Arquivo de origem: {{arquivo}}</span>
+<span>Gerado no próprio computador em 18/11/2026, às 17:05. Transcrição: WhisperX large-v3 com separação de falantes. Notas: Claude.</span>
+</footer>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var pessoas = {
+      ana: { nome: 'Ana', rotulo: '(Falante 1)', cor: '#2747A6' },
+      f2: { nome: 'Falante 2', rotulo: '', cor: '#CC7419' },
+      bruno: { nome: 'Bruno', rotulo: '(Falante 3)', cor: '#8E5BB8' },
+      carla: { nome: 'Carla', rotulo: '(Falante 4)', cor: '#2E8C7E' },
+      f5: { nome: 'Falante 5', rotulo: '', cor: '#B0436A' }
+    };
+    var ordem = ['ana', 'f2', 'bruno', 'carla', 'f5'];
+    var falas = [
+      [95, 'ana', 'Bom, pessoal, a ideia hoje é fechar o plano da migração do checkout para a API nova de pagamentos. Quero sair daqui com datas.'],
+      [40, 'f2', 'Do meu lado o client novo já está pronto em homologação. O que falta é decidir como a gente vira a chave.'],
+      [120, 'ana', 'Minha sugestão é não virar tudo de uma vez. A gente deixa a API antiga rodando em paralelo por duas semanas e libera por loja, com feature flag.'],
+      [35, 'bruno', 'Concordo. Fica bem mais fácil de testar se der para ligar só para uma loja piloto.'],
+      [60, 'ana', 'Então fechado. Eu crio a flag checkout_nova_api no LaunchDarkly até quarta.'],
+      [150, 'f2', 'Outra coisa: hoje o timeout do gateway está em trinta segundos. Quando ele trava, o cliente fica esperando e às vezes clica de novo em pagar.'],
+      [30, 'ana', 'E aí gera cobrança duplicada.'],
+      [80, 'bruno', 'Isso aparece toda semana no suporte. Se a gente baixar para oito segundos com retry, melhora muito.'],
+      [45, 'f2', 'Oito segundos com retry exponencial, três tentativas no máximo. Mas o retry só é seguro se tiver chave de idempotência. E dá para sobrescrever por loja com a variável payments gateway timeout ms override by store.'],
+      [110, 'ana', 'Então vamos usar idempotency key em todas as chamadas de cobrança, sem exceção. Bruno, dá para cobrir isso com teste de contrato no endpoint de charges?'],
+      [25, 'bruno', 'Dá. Entrego os testes de contrato até sexta.'],
+      [70, 'f2', 'A chave a gente gera no cliente, um UUID v4, e guarda vinte e quatro horas no Redis.'],
+      [140, 'ana', 'Perfeito. E os estornos? A API nova muda bastante o fluxo de estorno.'],
+      [50, 'bruno', 'Eu deixaria estorno para a próxima sprint. Já tem muita coisa mudando nessa.'],
+      [30, 'f2', 'Antes disso alguém precisa levantar quantos timeouts o gateway teve nos últimos trinta dias, para a gente ter uma base de comparação.'],
+      [90, 'ana', 'Boa. Fica anotado, depois a gente vê quem pega. Estorno então vai para a próxima sprint.'],
+      [120, 'carla', 'Sobre os webhooks: a proposta é colocar uma fila no RabbitMQ com dead-letter, para não perder notificação quando o nosso serviço cair. O que falhar três vezes vai para a dead-letter e dispara um alerta, e um job relê essa fila a cada quinze minutos e reenvia na ordem, logando cada tentativa com o order_id.'],
+      [40, 'ana', 'E o parcelado? A API nova aceita parcelado sem juros em todas as bandeiras?'],
+      [65, 'f2', 'Não sei. A documentação não deixa claro, vou ter que perguntar para o gateway.'],
+      [35, 'ana', 'Tá, deixa isso em aberto por enquanto.'],
+      [100, 'carla', 'Outra coisa que ajuda nos testes: log estruturado em JSON com o order_id em todos os eventos. Aí dá para rastrear um pedido inteiro no Datadog.'],
+      [45, 'f2', 'Eu posso atualizar o runbook de incidentes de pagamento com esse passo a passo.'],
+      [85, 'ana', 'Ótimo, isso ajuda muito quem estiver de plantão.'],
+      [30, 'carla', 'E no banco?'],
+      [60, 'f2', 'No post gree precisa de um índice novo em payments, por order_id e status, antes da migração. Senão a consulta de conciliação fica lenta. E tem que criar com create index concurrently, para não travar a tabela em produção.'],
+      [115, 'ana', 'Isso entra antes de tudo, então. Eu agendo a janela de deploy com o time de infra até dia vinte e sete.'],
+      [40, 'bruno', 'Com o índice criado em produção antes, eu consigo rodar a regressão completa.'],
+      [55, 'f5', 'Só lembrando que mudar o timeout mexe no SLA que o financeiro acompanha.'],
+      [75, 'ana', 'Verdade. Precisa de aprovação deles, mas não sei quem aprova lá hoje.'],
+      [50, 'f5', 'Eu também não. Era o Marcos, mas ele mudou de área.'],
+      [35, 'f2', 'Então deixa como dúvida e a gente descobre até a próxima reunião.'],
+      [160, 'ana', 'Fechado. Recapitulando: flag até quarta, testes de contrato até sexta, janela de deploy até dia vinte e sete, estorno na próxima sprint. Obrigada, pessoal.']
+    ];
+
+    function mmss(s) {
+      var m = Math.floor(s / 60), r = s % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+    }
+    function ancora(m) { return 't-' + m.replace(':', ''); }
+
+    var total = 0, tempo = {};
+    ordem.forEach(function (k) { tempo[k] = 0; });
+    falas.forEach(function (f) { total += f[0]; tempo[f[1]] += f[0]; });
+
+    var inicio = 0, turnos = [], linhas = [];
+    falas.forEach(function (f) {
+      var p = pessoas[f[1]], h = mmss(inicio);
+      turnos.push({ dur: f[0], cor: p.cor, titulo: p.nome + ', de ' + h + ' a ' + mmss(inicio + f[0]) });
+      linhas.push({ hora: h, ancora: ancora(h), falante: p.nome, cor: p.cor, texto: f[2] });
+      inicio += f[0];
+    });
+
+    // Porcentagens que somam 100 (maiores restos).
+    var brutos = ordem.map(function (k) { return 100 * tempo[k] / total; });
+    var pcts = brutos.map(function (v) { return Math.floor(v); });
+    var falta = 100 - pcts.reduce(function (a, b) { return a + b; }, 0);
+    ordem.map(function (_, i) { return i; })
+      .sort(function (a, b) { return (brutos[b] - pcts[b]) - (brutos[a] - pcts[a]); })
+      .slice(0, falta).forEach(function (i) { pcts[i] += 1; });
+
+    var falantes = ordem.map(function (k, i) {
+      return {
+        nome: pessoas[k].nome, rotulo: pessoas[k].rotulo, cor: pessoas[k].cor,
+        tempo: Math.round(tempo[k] / 60) + ' min, ' + pcts[i] + '%'
+      };
+    });
+    var rotuloLinha = 'Linha do tempo das falas. ' + ordem.map(function (k, i) {
+      return pessoas[k].nome + ' ' + pcts[i] + '%';
+    }).join(', ') + '.';
+
+    var tarefas = [
+      ['Criar a feature flag checkout_nova_api no LaunchDarkly, com liberação por loja', 'ana', 'qua., 25/11', '04:50'],
+      ['Escrever os testes de contrato do endpoint /v2/payments/charges, cobrindo a idempotency key, os retries com backoff exponencial e o comportamento quando o gateway devolve 504', 'bruno', 'sex., 20/11', '12:45'],
+      ['Levantar o volume de timeouts do gateway nos últimos 30 dias', null, null, '17:30'],
+      ['Configurar a fila de webhooks no RabbitMQ com dead-letter queue e alerta após três falhas', null, null, '19:30'],
+      ['Perguntar ao gateway se o parcelado sem juros funciona em todas as bandeiras', 'f2', null, '22:10'],
+      ['Atualizar o runbook de incidentes de pagamento com o rastreio por order_id no Datadog', 'f2', null, '25:30'],
+      ['Criar o índice em payments (order_id, status) com CREATE INDEX CONCURRENTLY', null, null, '28:10'],
+      ['Agendar a janela de deploy com o time de infraestrutura', 'ana', 'sex., 27/11', '29:10'],
+      ['Descobrir quem aprova no financeiro a mudança de SLA (antes era o Marcos)', null, 'Até a próxima reunião', '34:45']
+    ].map(function (t, i) {
+      var p = t[1] ? pessoas[t[1]] : null;
+      return {
+        id: 'b-tarefa-' + (i + 1), descricao: t[0],
+        responsavel: p ? p.nome : 'Não identificado',
+        cor: p ? p.cor : 'transparent', borda: p ? p.cor : '#8A949F',
+        prazo: t[2] || 'Sem prazo', corPrazo: t[2] ? '#18212D' : '#556070',
+        momento: t[3], ancora: ancora(t[3])
+      };
+    });
+
+    var pontos = [
+      ['Timeout do gateway', 'Hoje em 30 s; vai para 8 s com retry exponencial, no máximo 3 tentativas. Cada loja pode ter um valor próprio pela variável PAYMENTS_GATEWAY_TIMEOUT_MS_OVERRIDE_BY_STORE.', '10:10'],
+      ['Idempotency key', 'UUID v4 gerado no cliente e guardado por 24 h no Redis.', '13:10'],
+      ['PostgreSQL', 'Índice novo em payments (order_id, status) antes da migração, para a consulta de conciliação não ficar lenta. Ele será criado com CREATE INDEX CONCURRENTLY, para não travar a tabela em produção, e entra antes de tudo, na mesma janela de deploy. A regressão completa só roda depois que o índice existir em produção.', '28:10'],
+      ['Webhooks', 'Fila no RabbitMQ com dead-letter queue, para não perder notificações quando o serviço cair. Mensagens que falharem três vezes vão para a dead-letter e disparam um alerta; um job relê essa fila a cada 15 minutos e reenvia as notificações na ordem original, registrando cada tentativa no log com o order_id.', '19:30'],
+      ['Observabilidade', 'Logs estruturados em JSON com order_id em todos os eventos, rastreáveis no Datadog.', '23:50'],
+      ['Rollout gradual', 'A API antiga e a nova ficam ativas por duas semanas; a flag liga a nova loja a loja, começando por uma loja piloto.', '02:15'],
+      ['Client da nova API', 'Já está pronto em homologação; falta só definir a estratégia de virada.', '01:35'],
+      ['Testes de regressão', 'A regressão completa só roda depois que o índice estiver criado em produção.', '31:05']
+    ].map(function (p) {
+      return { tema: p[0], detalhe: p[1], momento: p[2], ancora: ancora(p[2]) };
+    });
+
+    function itens(lista) {
+      return lista.map(function (d) { return { texto: d[0], momento: d[1], ancora: ancora(d[1]) }; });
+    }
+    var decisoes = itens([
+      ['Manter a API antiga em paralelo por duas semanas, liberando a nova por loja via feature flag.', '02:15'],
+      ['Usar idempotency key em todas as chamadas de cobrança.', '10:55'],
+      ['Deixar a migração dos estornos para a próxima sprint.', '18:00'],
+      ['Criar o índice em produção antes de qualquer outra etapa da migração.', '29:10']
+    ]);
+    var duvidas = itens([
+      ['A API nova aceita parcelado sem juros em todas as bandeiras?', '21:30'],
+      ['Quem aprova no financeiro a mudança de SLA causada pelo novo timeout?', '32:40']
+    ]);
+
+    var arquivo = 'reuniao_alinhamento_migracao_checkout_api_pagamentos_2026-11-18_162337.mp3';
+    var ponto = arquivo.lastIndexOf('.');
+
+    return {
+      turnos: turnos, falantes: falantes, linhas: linhas, rotuloLinha: rotuloLinha,
+      tarefas: tarefas, pontos: pontos, decisoes: decisoes, duvidas: duvidas,
+      qtdTarefas: tarefas.length, qtdPontos: pontos.length,
+      qtdDecisoes: decisoes.length, qtdDuvidas: duvidas.length,
+      qtdFalas: linhas.length, qtdFalantes: ordem.length,
+      arquivo: arquivo, arquivoNome: arquivo.slice(0, ponto), arquivoExt: arquivo.slice(ponto),
+      indice: [
+        { id: 'sec-resumo', nome: 'Resumo executivo', qtd: '' },
+        { id: 'sec-tarefas', nome: 'Tarefas', qtd: tarefas.length },
+        { id: 'sec-tecnicos', nome: 'Pontos técnicos', qtd: pontos.length },
+        { id: 'sec-decisoes', nome: 'Decisões tomadas', qtd: decisoes.length },
+        { id: 'sec-duvidas', nome: 'Dúvidas em aberto', qtd: duvidas.length },
+        { id: 'sec-transcricao', nome: 'Transcrição', qtd: linhas.length + ' falas' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

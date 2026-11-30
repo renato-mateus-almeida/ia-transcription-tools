@@ -33,7 +33,7 @@ os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")     # ONNX Runtime (Microsof
 BASE_DIR = Path(os.getenv("TRANSCRICOES_DIR") or "~/Transcricoes").expanduser()
 ENTRADA = BASE_DIR / "Entrada"          # arquivos aguardando processamento
 BRUTAS = BASE_DIR / "Brutas"            # transcrições brutas
-NOTAS = BASE_DIR / "Notas"              # notas finais em Markdown
+NOTAS = BASE_DIR / "Notas"              # relatórios finais em HTML
 PROCESSADOS = BASE_DIR / "Processados"  # arquivos originais já tratados
 LOGS = BASE_DIR / "logs"                # logs do serviço
 PASTAS = (ENTRADA, BRUTAS, NOTAS, PROCESSADOS, LOGS)
@@ -55,6 +55,10 @@ EXTENSOES_ACEITAS = EXTENSOES_AUDIO | EXTENSOES_VIDEO
 CLAUDE_BIN = Path(os.getenv("CLAUDE_BIN") or "~/.local/bin/claude").expanduser()
 CLAUDE_TIMEOUT = int(os.getenv("CLAUDE_TIMEOUT") or 900)  # segundos (15 min)
 PROMPT_ARQUIVO = PROJETO_DIR / "prompt.md"
+
+# --- Relatório HTML ------------------------------------------------------------------------------
+TEMPLATES = PROJETO_DIR / "templates"
+FONTE_RELATORIO = TEMPLATES / "fontes" / "AtkinsonHyperlegibleNext-latin.woff2"  # SIL OFL 1.1
 
 # --- Credenciais (somente via .env; nunca escrever valores aqui) -------------
 HF_TOKEN = (os.getenv("HF_TOKEN") or "").strip()
