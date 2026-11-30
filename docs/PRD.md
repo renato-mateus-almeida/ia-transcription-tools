@@ -1,11 +1,17 @@
-# PRD – Transcritor Automático de Reuniões (Linux Mint)
+# PRD – Transcritor Automático de Reuniões (Linux e Windows)
 
-> Versão de trabalho em Markdown, convertida fielmente de `docs/PRD.pdf` (o original).
+> Versão de trabalho em Markdown, convertida de `docs/PRD.pdf` (o original, que cobre só o Linux).
 > O status das tarefas (ex.: `T1 ✅`) é marcado **neste arquivo**.
+> O suporte a Windows (T18 a T24) foi acrescentado depois do PDF e está em desenvolvimento na branch
+> `feat/multiplataforma`; os passos estão em `docs/plano-multiplataforma.md`.
 
 ## 1. Visão geral
 
-Ferramenta pessoal para Linux Mint que grava reuniões em áudio, transcreve automaticamente com WhisperX (com separação de falantes) e usa o Claude Code em modo não interativo (`claude -p`) para gerar anotações organizadas em Markdown. O usuário só aperta um atalho para começar e parar a gravação; todo o resto acontece sozinho.
+Ferramenta pessoal para Linux (Mint/Ubuntu) e Windows que grava reuniões em áudio, transcreve automaticamente com WhisperX (com separação de falantes) e usa o Claude Code em modo não interativo (`claude -p`) para gerar anotações organizadas em Markdown. O usuário só aperta um atalho para começar e parar a gravação; todo o resto acontece sozinho.
+
+O mesmo código roda nos dois sistemas: um **núcleo** em Python (observar a pasta, transcrever, chamar o
+Claude, gerar o relatório) e **adaptadores por sistema** só onde o sistema muda de verdade (captura de
+áudio, aviso na tela, atalho de teclado, execução em segundo plano e instalação).
 
 ## 2. Objetivos
 
@@ -16,7 +22,7 @@ Ferramenta pessoal para Linux Mint que grava reuniões em áudio, transcreve aut
 
 ## 3. Fora do escopo (por enquanto)
 
-- Suporte a Windows ou macOS.
+- Suporte a macOS.
 - Transcrição em tempo real.
 - Gravação de tela/vídeo pela ferramenta (vídeos podem ser jogados na pasta manualmente).
 - Controle de duplicatas por hash.
@@ -26,7 +32,7 @@ Ferramenta pessoal para Linux Mint que grava reuniões em áudio, transcreve aut
 
 1. Usuário aperta o atalho de teclado → começa a gravação (microfone + áudio do sistema).
 2. Usuário aperta o atalho de novo → gravação para e o MP3 é salvo em `~/Transcricoes/Entrada`.
-3. O serviço detecta o arquivo novo (via inotify/watchdog, sem polling).
+3. O serviço detecta o arquivo novo (via watchdog, por eventos do sistema de arquivos, sem polling).
 4. WhisperX transcreve em português, com diarização.
 5. Transcrição bruta é salva em `~/Transcricoes/Brutas`.
 6. Script chama `claude -p` com a transcrição e um prompt fixo.
@@ -35,17 +41,23 @@ Ferramenta pessoal para Linux Mint que grava reuniões em áudio, transcreve aut
 
 ## 5. Requisitos técnicos
 
-- **SO:** Linux Mint (PipeWire/PulseAudio).
-- **GPU:** NVIDIA (8–12 GB VRAM), drivers e CUDA instalados.
+- **SO:** Linux Mint/Ubuntu (PipeWire/PulseAudio) ou Windows 10/11.
+- **GPU:** NVIDIA (8–12 GB VRAM), driver instalado (o PyTorch traz o próprio runtime CUDA).
 - **Linguagem:** Python 3.10+.
-- **Bibliotecas:** watchdog, whisperx (PyTorch com CUDA), python-dotenv.
+- **Bibliotecas:** watchdog, whisperx (PyTorch com CUDA), python-dotenv, filelock.
 - **Modelo:** WhisperX `large-v3`, `compute_type=float16`, idioma `pt`.
 - **Diarização:** pyannote via token gratuito do Hugging Face (guardado em `.env`).
-- **Gravação:** ffmpeg, formato MP3.
+- **Gravação:** MP3 com microfone padrão + saída de áudio padrão. Linux: ffmpeg com PulseAudio.
+  Windows: captura WASAPI (microfone + loopback da saída) e ffmpeg para o MP3.
 - **IA:** Claude Code instalado e logado (usa o plano do usuário).
-- **Execução:** serviço de usuário do systemd, iniciando no login, com reinício automático.
+- **Execução:** em segundo plano, iniciando no login, com reinício automático. Linux: serviço de
+  usuário do systemd. Windows: tarefa do Agendador de Tarefas ao fazer logon.
+- **Atalho:** `Ctrl+Shift+Alt+F7`. Linux: atalho personalizado do Cinnamon. Windows: atalho `.lnk`
+  com tecla de atalho.
 
 ## 6. Estrutura de pastas
+
+`~` é a pasta do usuário: `/home/<usuário>` no Linux e `C:\Users\<usuário>` no Windows.
 
 - `~/Transcricoes/Entrada` – arquivos aguardando processamento
 - `~/Transcricoes/Brutas` – transcrições brutas
@@ -59,9 +71,11 @@ Nome: `AAAA-MM-DD_HHMM_nome-do-arquivo.md`. Seções: Resumo executivo; Decisõe
 
 ## 8. Tarefas
 
-São 17 tarefas, cada uma pode ser entregue inteira ao Claude Code. Cada uma tem um critério de pronto.
+São 24 tarefas, cada uma pode ser entregue inteira ao Claude Code. Cada uma tem um critério de pronto.
 As tarefas T13 a T17 trocam a nota em Markdown pelo relatório em HTML: o desenho está em
 `docs/alteracao-relatorio-html.md` e os passos em `docs/plano-relatorio-html.md`.
+As tarefas T18 a T24 levam o projeto ao Windows sem perder o Linux: os passos atômicos (um commit cada)
+estão em `docs/plano-multiplataforma.md`. A T17 não depende delas e pode ser feita antes ou depois.
 
 ### T1 ✅ — Preparar o sistema
 
@@ -148,6 +162,52 @@ Player abaixo de "Transcrição completa" que toca o áudio guardado em `Process
 Relatório de exemplo com reunião fictícia em `exemplos/`, print no README, PRD e `CLAUDE.md` atualizados.
 **Pronto quando:** o README mostra o relatório de exemplo e nenhum dado real foi versionado.
 
+### T18 — Dependências e ambiente no Windows
+
+Instalar Python, ffmpeg e Claude Code no Windows; deixar o `requirements.txt` válido nos dois sistemas
+(pacotes só de Linux marcados com `sys_platform`, PyTorch com CUDA vindo do índice do PyTorch);
+registrar o ambiente Windows no `CLAUDE.md`.
+**Pronto quando:** no Windows, `torch.cuda.is_available()` retorna `True` e `import whisperx` funciona;
+no Linux, a instalação resolve as mesmas versões de antes.
+
+### T19 — Núcleo portátil
+
+Trocar a trava `fcntl` por `filelock`, usar UTF-8 explícito na chamada ao `claude -p`, escolher o
+caminho padrão do Claude Code por sistema e encerrar o observador corretamente no Windows.
+**Pronto quando:** os testes passam nos dois sistemas e um áudio jogado em `Entrada` no Windows gera o
+relatório HTML sozinho.
+
+### T20 — Gravação modular (Linux)
+
+Trocar o `gravar.sh` por `gravar.py`: a lógica comum (liga/desliga, nome oculto, renomear ao parar,
+recuperar órfãs, limite de duração) escrita uma vez, e um adaptador do Linux para captura (ffmpeg com
+PulseAudio) e aviso (`notify-send`).
+**Pronto quando:** no Linux, o atalho inicia e para pelo `gravar.py`, a gravação tem as duas vozes e os
+testes da T9 continuam passando.
+
+### T21 — Gravação no Windows
+
+Adaptador do Windows: microfone padrão + loopback da saída padrão (WASAPI), MP3 com nome oculto, parada
+pela segunda chamada do atalho, notificação do Windows e atalho `.lnk` com `Ctrl+Shift+Alt+F7`.
+**Pronto quando:** no Windows, o atalho inicia e para, e a gravação tem as duas vozes.
+
+### T22 — Segundo plano no Windows
+
+Registrar o observador como tarefa do Agendador de Tarefas ao fazer logon, com reinício em caso de
+falha, rodando o Python do venv sem janela.
+**Pronto quando:** o observador sobe após reiniciar o computador e volta sozinho se for encerrado.
+
+### T23 — Instalador do Windows
+
+`install.ps1` idempotente com as mesmas etapas e opções do `install.sh`.
+**Pronto quando:** uma instalação limpa no Windows funciona seguindo só o README.
+
+### T24 — Documentação e testes nos dois sistemas
+
+README com instalação e uso no Linux e no Windows; testes automáticos (GitHub Actions) nos dois
+sistemas; PR da branch `feat/multiplataforma` para `main`.
+**Pronto quando:** os testes automáticos passam nos dois sistemas e o README cobre os dois.
+
 ## 9. Riscos e limitações
 
 - Diarização erra com falas sobrepostas ou vozes parecidas; falantes não têm nome.
@@ -155,9 +215,13 @@ Relatório de exemplo com reunião fictícia em `exemplos/`, print no README, PR
 - Conflitos de versão entre PyTorch, CUDA e WhisperX na instalação.
 - Cada nota consome do limite do plano do Claude.
 - Gravações contêm dados sensíveis: nunca versionar.
+- Dois sistemas para manter: uma mudança pode funcionar num e quebrar no outro (mitigado por testes
+  automáticos nos dois e por manter as diferenças só nos adaptadores).
+- Captura do áudio do sistema no Windows depende do loopback WASAPI; dispositivos que não o oferecem
+  ficam sem o áudio do sistema.
 
 ## 10. Ideias futuras
 
 - Renomear falantes automaticamente pelo contexto.
 - Enviar notas para Notion, Obsidian ou Google Drive.
-- Suporte a Windows e macOS separando núcleo e adaptadores por sistema.
+- Suporte a macOS, com um novo conjunto de adaptadores sobre o mesmo núcleo.

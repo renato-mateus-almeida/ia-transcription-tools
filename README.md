@@ -5,12 +5,14 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776AB?logo=python&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux%20Mint%20%2F%20Ubuntu-87CF3E?logo=linuxmint&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows%2010%20%2F%2011-em%20desenvolvimento-0078D4?logo=windows&logoColor=white)
 ![CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-76B900?logo=nvidia&logoColor=white)
 ![WhisperX](https://img.shields.io/badge/WhisperX-large--v3-412991)
 ![Claude Code](https://img.shields.io/badge/notas-Claude%20Code-D97757?logo=anthropic&logoColor=white)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
 
-Ferramenta pessoal para Linux que grava reuniões (microfone **e** áudio do sistema), transcreve em
+Ferramenta pessoal para Linux e Windows (o Windows está em desenvolvimento, veja
+[Suporte a Windows](#suporte-a-windows)) que grava reuniões (microfone **e** áudio do sistema), transcreve em
 português com [WhisperX](https://github.com/m-bain/whisperX) — com marcação de tempo por palavra e
 separação de falantes — e usa o [Claude Code](https://claude.com/claude-code) em modo não interativo
 (`claude -p`) para gerar uma nota com resumo, decisões, tarefas, pontos técnicos e dúvidas em aberto.
@@ -22,6 +24,7 @@ Tudo roda em segundo plano, como um serviço que sobe no login.
 - [Destaques](#destaques)
 - [Privacidade](#privacidade)
 - [Requisitos](#requisitos)
+- [Suporte a Windows](#suporte-a-windows)
 - [Instalação](#instalação)
 - [Uso](#uso)
 - [Configuração](#configuração)
@@ -90,7 +93,7 @@ conexões externas durante a transcrição. Gravações, transcrições e notas 
 
 | | Mínimo / testado |
 |---|---|
-| **Sistema** | Linux Mint 22 ou Ubuntu 24.04, com PipeWire ou PulseAudio |
+| **Sistema** | Linux Mint 22 ou Ubuntu 24.04, com PipeWire ou PulseAudio. Windows 10/11: em desenvolvimento |
 | **GPU** | NVIDIA com 8 GB de VRAM ou mais (testado: RTX 3060 12 GB), driver com CUDA ≥ 12.8 em `nvidia-smi` |
 | **Disco** | ~15 GB (ambiente Python ~7,6 GB + modelos ~5,3 GB) |
 | **Python** | 3.10 a 3.13 (testado: 3.12) |
@@ -98,6 +101,25 @@ conexões externas durante a transcrição. Gravações, transcrições e notas 
 | **Desktop** | Cinnamon para o atalho automático (em outros desktops, o atalho é criado à mão) |
 
 Não é preciso instalar o CUDA Toolkit: o PyTorch traz o próprio runtime CUDA.
+
+## Suporte a Windows
+
+> **Em desenvolvimento** na branch `feat/multiplataforma`. Por enquanto, as instruções de instalação e
+> uso abaixo valem só para o Linux.
+
+O mesmo código vai rodar nos dois sistemas: o núcleo em Python (observar a pasta, transcrever, gerar o
+relatório) é igual, e só muda o que depende do sistema.
+
+| Parte | Linux | Windows |
+|---|---|---|
+| Transcrição, Claude e relatório | ✅ | Núcleo igual (T19) |
+| Gravação (microfone + áudio do sistema) | ffmpeg + PulseAudio | WASAPI com loopback (T21) |
+| Atalho `Ctrl+Shift+Alt+F7` | Cinnamon | Atalho `.lnk` (T21) |
+| Segundo plano, iniciando no login | systemd | Agendador de Tarefas (T22) |
+| Instalador | `install.sh` | `install.ps1` (T23) |
+
+O andamento está no [PRD](docs/PRD.md) (T18 a T24) e os passos no
+[plano](docs/plano-multiplataforma.md).
 
 ## Instalação
 
@@ -305,9 +327,11 @@ as seções, o tom ou o nível de detalhe.
 ├── requirements.txt    # dependências com versões fixadas
 ├── .env.example        # modelo do arquivo de credenciais
 ├── CLAUDE.md           # instruções para sessões do Claude Code que desenvolvem o projeto
+├── .claude/skills/     # padrões de código seguidos pelo Claude Code no projeto
 └── docs/
     ├── PRD.md          # requisitos e tarefas do projeto (versão de trabalho)
-    └── PRD.pdf         # PRD original
+    ├── PRD.pdf         # PRD original
+    └── plano-multiplataforma.md   # passos do suporte a Windows (T18 a T24)
 ```
 
 ## Decisões técnicas
@@ -403,14 +427,16 @@ transcrição.
   ("Falante 1", "Falante 2"…), a menos que alguém seja chamado pelo nome na conversa.
 - Termos técnicos podem sair errados na transcrição; o Claude corrige quando o contexto deixa claro.
 - Cada nota consome um pouco do limite do seu plano do Claude.
-- Somente Linux com GPU NVIDIA, por enquanto.
+- Exige GPU NVIDIA. Hoje roda no Linux; o Windows está em desenvolvimento
+  ([Suporte a Windows](#suporte-a-windows)).
 
 ## Roadmap
 
 - [ ] Renomear falantes automaticamente pelo contexto da conversa
 - [ ] Enviar notas para Notion, Obsidian ou Google Drive
-- [ ] Suporte a Windows e macOS, separando o núcleo (Python) dos adaptadores de cada sistema
-  (gravação, atalho, serviço e instalação)
+- [ ] Suporte a Windows, separando o núcleo (Python) dos adaptadores de cada sistema (gravação,
+  atalho, segundo plano e instalação) — em desenvolvimento, veja o [plano](docs/plano-multiplataforma.md)
+- [ ] Suporte a macOS, com novos adaptadores sobre o mesmo núcleo
 
 ## Desinstalação
 
