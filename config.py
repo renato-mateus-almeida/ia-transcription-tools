@@ -10,6 +10,7 @@ import logging
 import os
 import signal
 import sys
+import tempfile
 import warnings
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -51,6 +52,17 @@ NOTAS = BASE_DIR / "Notas"              # relatórios finais em HTML
 PROCESSADOS = BASE_DIR / "Processados"  # arquivos originais já tratados
 LOGS = BASE_DIR / "logs"                # logs do serviço
 PASTAS = (ENTRADA, BRUTAS, NOTAS, PROCESSADOS, LOGS)
+
+# --- Gravação (T9, T20) ------------------------------------------------------
+# Arquivo que existe enquanto há gravação. No Linux fica em XDG_RUNTIME_DIR (não troque essa variável
+# em testes: o PipeWire depende dela; use GRAVACAO_ESTADO). No Windows fica na pasta temporária.
+GRAVACAO_ESTADO = Path(
+    os.getenv("GRAVACAO_ESTADO")
+    or Path(os.getenv("XDG_RUNTIME_DIR") or tempfile.gettempdir()) / "transcritor-gravacao"
+)
+GRAVACAO_LIMITE = float(os.getenv("GRAVACAO_LIMITE") or 4 * 60 * 60)  # segundos (4 horas)
+LOG_GRAVACAO = LOGS / "gravacao.log"
+ATALHO_GRAVACAO = "Ctrl+Shift+Alt+F7"
 
 # --- WhisperX (PRD, seção 5) -------------------------------------------------
 MODELO = "large-v3"
