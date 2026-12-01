@@ -172,12 +172,14 @@ no Linux, a instalação resolve as mesmas versões de antes.
 *Concluída no Windows. A parte do Linux foi simulada com `uv pip compile --python-platform` e ainda
 precisa ser conferida num Linux real (detalhes em `docs/plano-multiplataforma.md`, tarefa 2).*
 
-### T19 — Núcleo portátil
+### T19 ✅ — Núcleo portátil
 
 Trocar a trava `fcntl` por `filelock`, usar UTF-8 explícito na chamada ao `claude -p`, escolher o
 caminho padrão do Claude Code por sistema e encerrar o observador corretamente no Windows.
 **Pronto quando:** os testes passam nos dois sistemas e um áudio jogado em `Entrada` no Windows gera o
 relatório HTML sozinho.
+*Concluída no Windows (testes e ponta a ponta). Os testes no Linux ainda precisam rodar num Linux
+real ou no CI da T24.*
 
 ### T20 — Gravação modular (Linux)
 

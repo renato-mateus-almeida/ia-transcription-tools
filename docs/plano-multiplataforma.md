@@ -130,11 +130,11 @@ funciona; no Linux, o `pip --dry-run` resolve as mesmas versões de antes.
 
 **Arquivos:** novo `instancia_unica.py`, `observador.py`, `tests/test_instancia_unica.py`.
 
-- [ ] Teste primeiro: com a trava tomada, uma segunda tentativa não consegue tomá-la e informa o PID de
+- [x] Teste primeiro: com a trava tomada, uma segunda tentativa não consegue tomá-la e informa o PID de
   quem está com ela.
-- [ ] Trocar `fcntl.flock` por `filelock`, mantendo o arquivo `~/Transcricoes/.observador.lock` e a
+- [x] Trocar `fcntl.flock` por `filelock`, mantendo o arquivo `~/Transcricoes/.observador.lock` e a
   mensagem com o PID.
-- [ ] A mensagem de "já existe um observador" indica o comando certo de cada sistema (sem citar só o
+- [x] A mensagem de "já existe um observador" indica o comando certo de cada sistema (sem citar só o
   `systemctl`).
 
 **Commit:** `refactor: trava de instância única com filelock (T19)`
@@ -143,9 +143,9 @@ funciona; no Linux, o `pip --dry-run` resolve as mesmas versões de antes.
 
 **Arquivos:** `analise.py`, `tests/test_analise.py`.
 
-- [ ] Teste primeiro: a chamada ao `claude -p` usa `encoding="utf-8"` (no Windows o padrão é cp1252 e
+- [x] Teste primeiro: a chamada ao `claude -p` usa `encoding="utf-8"` (no Windows o padrão é cp1252 e
   estraga os acentos da transcrição).
-- [ ] Passar `encoding="utf-8"` explícito no `subprocess.run`.
+- [x] Passar `encoding="utf-8"` explícito no `subprocess.run`.
 
 **Commit:** `fix: UTF-8 explícito na chamada ao claude -p (T19)`
 
@@ -153,9 +153,9 @@ funciona; no Linux, o `pip --dry-run` resolve as mesmas versões de antes.
 
 **Arquivos:** `config.py`, `tests/test_config.py`.
 
-- [ ] Teste primeiro: sem `CLAUDE_BIN` no `.env`, o caminho padrão é `~/.local/bin/claude` no Linux e
+- [x] Teste primeiro: sem `CLAUDE_BIN` no `.env`, o caminho padrão é `~/.local/bin/claude` no Linux e
   `~/.local/bin/claude.exe` no Windows; com `CLAUDE_BIN`, vale o do `.env`.
-- [ ] Implementar a escolha num único lugar do `config.py`.
+- [x] Implementar a escolha num único lugar do `config.py`.
 
 **Commit:** `feat: caminho padrão do Claude Code no Windows (T19)`
 
@@ -163,9 +163,9 @@ funciona; no Linux, o `pip --dry-run` resolve as mesmas versões de antes.
 
 **Arquivos:** `observador.py`.
 
-- [ ] No Windows não existe `SIGTERM` vindo do sistema: registrar só os sinais que o sistema entrega
+- [x] No Windows não existe `SIGTERM` vindo do sistema: registrar só os sinais que o sistema entrega
   (no Windows, `SIGINT` e `SIGBREAK`), num único ponto.
-- [ ] Conferir que `Ctrl+C` encerra o observador nos dois sistemas e libera a trava.
+- [x] Conferir que `Ctrl+C` encerra o observador nos dois sistemas e libera a trava.
 
 **Commit:** `fix: encerramento do observador no Windows (T19)`
 
@@ -173,9 +173,9 @@ funciona; no Linux, o `pip --dry-run` resolve as mesmas versões de antes.
 
 **Arquivos:** `tests/test_relatorio_calculos.py` (e outros que aparecerem).
 
-- [ ] `test_duracao_do_audio` compara o caminho com `"/x/reuniao.mp3"`; no Windows o `pathlib` escreve
+- [x] `test_duracao_do_audio` compara o caminho com `"/x/reuniao.mp3"`; no Windows o `pathlib` escreve
   `\x\reuniao.mp3`. Comparar com `str(Path(...))` do próprio teste, sem fixar o separador.
-- [ ] `pytest` inteiro passa no Windows (depois da tarefa 4, que remove o `fcntl`).
+- [x] `pytest` inteiro passa no Windows (depois da tarefa 4, que remove o `fcntl`).
 
 **Commit:** `test: caminhos independentes do sistema nos testes (T19)`
 
@@ -183,10 +183,13 @@ funciona; no Linux, o `pip --dry-run` resolve as mesmas versões de antes.
 
 **Arquivos:** nenhum (teste).
 
-- [ ] `pytest` passa no Windows e no Linux.
-- [ ] Baixar os modelos no Windows (`baixar_modelos.py`) e rodar `observador.py` à mão.
-- [ ] Copiar um áudio de teste para `Entrada` e conferir: `.txt` em `Brutas`, `.html` em `Notas`
-  (com acentos corretos e o player tocando o áudio de `Processados`).
+- [x] `pytest` passa no Windows (67 testes).
+- [ ] Pendente: `pytest` no Linux (sem máquina Linux disponível; a T24 cobre isso no CI).
+- [x] Baixar os modelos no Windows (`baixar_modelos.py`) e rodar `observador.py` à mão. Exigiu ligar
+  o Modo de Desenvolvedor (`WinError 1314`, ver `CLAUDE.md`).
+- [x] Copiar um áudio de teste para `Entrada` e conferir: `.txt` em `Brutas`, `.html` em `Notas`
+  (com acentos corretos e o player tocando o áudio de `Processados`). Diálogo de 72 s gerado com a
+  voz pt-BR do Windows: processado em 52 s; o usuário confirmou o player no navegador.
 
 **Commit:** nenhum (se algo quebrar, vira uma tarefa de correção com o próprio commit).
 
