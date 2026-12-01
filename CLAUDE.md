@@ -128,8 +128,15 @@ ponto; o resto do código não pergunta em que sistema está.
   `text=True` e toda leitura/escrita de texto precisam de `encoding="utf-8"` explícito.
 - **Armadilha conhecida:** `fcntl` não existe no Windows (usar `filelock`), e o Windows não entrega
   `SIGTERM` nem `SIGINT` entre processos.
-- O cache do Hugging Face avisa que não consegue criar symlinks: funciona igual, só ocupa mais disco
-  (o Modo de Desenvolvedor do Windows resolve).
+- **Armadilha conhecida:** sem o **Modo de Desenvolvedor** do Windows, o primeiro download dos modelos
+  (`baixar_modelos.py`) falha com `WinError 1314` (privilégio para criar symlink). O aviso de symlink do
+  Hugging Face diz que ele cai para cópias, mas os downloads em paralelo do `huggingface_hub` 0.36
+  disputam o teste de suporte e uma thread tenta o symlink mesmo assim. Ligar em Configurações →
+  Sistema → Para desenvolvedores → Modo de Desenvolvedor (também economiza disco no cache). Pode ser
+  desligado depois do download: o Windows só exige o modo para criar symlinks, não para usá-los, e a
+  transcrição roda sem rede. Só é preciso religar para baixar modelos de novo.
+- **Armadilha conhecida:** o PowerShell 5.1 lê `.ps1` sem BOM como cp1252 e quebra com acentos: salvar
+  os scripts `.ps1` (ex.: `install.ps1`, T23) em UTF-8 **com BOM**.
 - O pyannote avisa `torchcodec is not installed correctly` no Windows: o `torchcodec` não acha as DLLs
   compartilhadas do FFmpeg (o ffmpeg do winget é estático). É inofensivo aqui, porque o áudio chega ao
   diarizador já carregado em memória por `whisperx.load_audio()`; nunca passe o caminho do arquivo.
