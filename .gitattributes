@@ -1,0 +1,13 @@
+# Texto com LF no repositório; o Git decide a quebra de linha na cópia de trabalho de cada sistema.
+* text=auto
+
+# Scripts de shell quebram com CRLF no Linux: sempre LF, inclusive quando editados no Windows.
+*.sh text eol=lf
+
+# Scripts do PowerShell: CRLF, o padrão do Windows.
+*.ps1 text eol=crlf
+
+# Binários: nunca converter.
+*.woff2 binary
+*.pdf binary
+*.png binary
