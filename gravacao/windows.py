@@ -7,12 +7,14 @@ dispositivos são os padrões do momento em que a gravação começa (nunca nome
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import logging
 import subprocess
 import sys
 import threading
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 import pyaudiowpatch as pyaudio
 
@@ -27,10 +29,17 @@ MILISSEGUNDOS_POR_SEGUNDO = 1000
 GRAVAR = config.PROJETO_DIR / "gravar.py"
 # Processo sem console, fora do grupo do atalho: continua gravando depois que o atalho termina.
 PROCESSO_INDEPENDENTE = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+# As notificações precisam de um "aplicativo" registrado; o do próprio PowerShell existe em todo Windows.
+APLICATIVO_DA_NOTIFICACAO = r"{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe"
+CARREGAR_NOTIFICACOES = (
+    "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, "
+    "ContentType = WindowsRuntime] | Out-Null\n"
+    "[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null\n"
+)
 
 
 def adaptadores() -> AdaptadoresDoSistema:
-    return AdaptadoresDoSistema(captura=CapturaWindows(), avisar=registrar_aviso, lancar_guardiao=lancar_guardiao)
+    return AdaptadoresDoSistema(captura=CapturaWindows(), avisar=mostrar_notificacao, lancar_guardiao=lancar_guardiao)
 
 
 def lancar_guardiao(nome: str) -> None:
@@ -39,8 +48,37 @@ def lancar_guardiao(nome: str) -> None:
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def registrar_aviso(mensagem: Mensagem) -> None:
+def mostrar_notificacao(mensagem: Mensagem) -> None:
+    """Notificação do Windows (canto da tela), sem esperar: o PowerShell leva cerca de 1 s para abrir."""
     log.info("Aviso: %s | %s", mensagem.titulo, mensagem.texto)
+    subprocess.Popen(comando_da_notificacao(mensagem), creationflags=subprocess.CREATE_NO_WINDOW,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def comando_da_notificacao(mensagem: Mensagem) -> list[str]:
+    """PowerShell 5.1 (o único com acesso às notificações do Windows), com o script codificado.
+
+    Codificado em base64 (UTF-16): sem problemas de aspas nem de acentos na linha de comando.
+    """
+    script = script_da_notificacao(mensagem)
+    codificado = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    return ["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", codificado]
+
+
+def script_da_notificacao(mensagem: Mensagem) -> str:
+    xml = (f'<toast><visual><binding template="ToastGeneric"><text>{texto_para_xml(mensagem.titulo)}</text>'
+           f"<text>{texto_para_xml(mensagem.texto)}</text></binding></visual></toast>")
+    return (f"{CARREGAR_NOTIFICACOES}"
+            f"$xml = New-Object Windows.Data.Xml.Dom.XmlDocument\n"
+            f"$xml.LoadXml('{xml}')\n"
+            f"$notificacao = [Windows.UI.Notifications.ToastNotification]::new($xml)\n"
+            f"[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("
+            f"'{APLICATIVO_DA_NOTIFICACAO}').Show($notificacao)\n")
+
+
+def texto_para_xml(texto: str) -> str:
+    """Escapa < > & e aspas simples (o XML vai entre aspas simples no script)."""
+    return xml_escape(texto, {"'": "&apos;"})
 
 
 class FontesDeAudio:
