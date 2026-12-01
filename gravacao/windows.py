@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import logging
 import subprocess
+import sys
 import threading
 from pathlib import Path
 
@@ -17,11 +18,29 @@ import pyaudiowpatch as pyaudio
 
 import config
 from gravacao.mistura import AudioDoSistema, NivelamentoDoSistema, misturar, para_mono
+from gravacao.nucleo import AdaptadoresDoSistema, Mensagem
 
 log = logging.getLogger("gravacao")
 
 MILISSEGUNDOS_POR_BLOCO = 100
 MILISSEGUNDOS_POR_SEGUNDO = 1000
+GRAVAR = config.PROJETO_DIR / "gravar.py"
+# Processo sem console, fora do grupo do atalho: continua gravando depois que o atalho termina.
+PROCESSO_INDEPENDENTE = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+
+
+def adaptadores() -> AdaptadoresDoSistema:
+    return AdaptadoresDoSistema(captura=CapturaWindows(), avisar=registrar_aviso, lancar_guardiao=lancar_guardiao)
+
+
+def lancar_guardiao(nome: str) -> None:
+    """Roda `gravar.py --guardiao nome` com o mesmo Python (pythonw, no atalho), num processo à parte."""
+    subprocess.Popen([sys.executable, str(GRAVAR), "--guardiao", nome], creationflags=PROCESSO_INDEPENDENTE,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def registrar_aviso(mensagem: Mensagem) -> None:
+    log.info("Aviso: %s | %s", mensagem.titulo, mensagem.texto)
 
 
 class FontesDeAudio:
