@@ -29,8 +29,8 @@ notificação do Windows (escolhida na tarefa 15). Nenhuma outra dependência no
 
 | Tarefa do PRD | Tarefas deste plano |
 |---|---|
-| T18 — Dependências e ambiente no Windows | 1, 2, 3 |
-| T19 — Núcleo portátil | 4, 5, 6, 7, 8 |
+| T18 — Dependências e ambiente no Windows | 1, 2, 2b, 3 |
+| T19 — Núcleo portátil | 4, 5, 6, 7, 7b, 8 |
 | T20 — Gravação modular (Linux) | 9, 10, 11, 12 |
 | T21 — Gravação no Windows | 13, 14, 15, 16 |
 | T22 — Segundo plano no Windows | 17, 18 |
@@ -69,9 +69,10 @@ notificação do Windows (escolhida na tarefa 15). Nenhuma outra dependência no
 
 **Arquivos:** nenhum (só ambiente).
 
-- [ ] Usuário instala Python 3.12, ffmpeg e Claude Code (comandos `winget` e o instalador oficial).
-- [ ] Desligar o atalho do Python da Microsoft Store, se ele ainda interceptar `python`.
-- [ ] Conferir: `nvidia-smi`, `python --version`, `ffmpeg -version` e `claude -p "diga olá"`.
+- [x] Usuário instala Python 3.12, ffmpeg, Microsoft Visual C++ Redistributable x64 e Claude Code
+  (comandos `winget` e o instalador oficial), e faz login no Claude Code.
+- [x] Desligar o atalho do Python da Microsoft Store, se ele ainda interceptar `python`.
+- [x] Conferir: `nvidia-smi`, `python --version`, `ffmpeg -version` e `claude -p "diga olá"`.
 
 **Commit:** nenhum.
 
@@ -79,22 +80,41 @@ notificação do Windows (escolhida na tarefa 15). Nenhuma outra dependência no
 
 **Arquivos:** `requirements.txt`.
 
-- [ ] Marcar como só Linux os pacotes que não existem para Windows: `nvidia-*-cu12` e `triton`
+- [x] Marcar como só Linux os pacotes que não existem para Windows: `nvidia-*-cu12` e `triton`
   (`; sys_platform == "linux"`).
-- [ ] Acrescentar no topo `--extra-index-url https://download.pytorch.org/whl/cu128`, para o Windows
+- [x] Acrescentar no topo `--extra-index-url https://download.pytorch.org/whl/cu128`, para o Windows
   receber o `torch` com GPU (o do PyPI comum, no Windows, vem sem GPU).
-- [ ] Criar o `venv` no Windows e instalar o `requirements.txt` e o `requirements-dev.txt`.
-- [ ] Conferir no Windows: `torch.cuda.is_available()` é `True` e `import whisperx` funciona.
-- [ ] Pedir ao usuário para conferir no Linux que `pip install --dry-run -r requirements.txt` resolve
-  as mesmas versões de antes.
+- [x] Fixar `torch`, `torchaudio` e `torchvision` com o sufixo `+cu128` (a mesma build que o Linux já
+  usa): se o pip tentar a versão sem GPU, a instalação falha em vez de passar em silêncio.
+- [x] Fixar `colorama` só no Windows (o `click` e o `tqdm` dependem dele lá; o `pip freeze` do Linux
+  não o listava).
+- [x] Criar o `venv` no Windows e instalar o `requirements.txt` e o `requirements-dev.txt`.
+- [x] Conferir no Windows: `torch.cuda.is_available()` é `True` e `import whisperx` funciona.
+- [x] Conferir a resolução para Linux. Sem máquina Linux disponível, simulada no Windows com
+  `uv pip compile requirements.txt --python-platform x86_64-manylinux_2_28 --python-version 3.12
+  --index-strategy unsafe-best-match`: os 119 pacotes batem com os fixados, exceto o `torchcodec`,
+  que no Linux vem como `0.7.0+cu128` do índice do PyTorch (mesma versão; o projeto não o usa direto).
+- [ ] Pendente: conferir num Linux real com `venv/bin/pip install --dry-run -r requirements.txt` (a T24
+  também cobre isso, porque o CI instala o `requirements.txt` no Linux).
 
 **Commit:** `chore: requirements com marcadores por sistema (T18)`
+
+### Tarefa 2b: quebras de linha por tipo de arquivo
+
+**Arquivos:** novo `.gitattributes`.
+
+- [x] `* text=auto`, `*.sh` sempre LF (CRLF quebra o bash no Linux), `*.ps1` CRLF e binários sem
+  conversão.
+- [x] Conferir com `git ls-files --eol` que nada no repositório tem CRLF e que os `.sh` ficam LF também
+  na cópia de trabalho do Windows.
+
+**Commit:** `chore: quebras de linha por tipo de arquivo (T18)`
 
 ### Tarefa 3: registrar o ambiente Windows no `CLAUDE.md`
 
 **Arquivos:** `CLAUDE.md`.
 
-- [ ] Seção "Ambiente — Windows": versões do Windows, driver, Python, caminho do `claude.exe` e as
+- [x] Seção "Ambiente — Windows": versões do Windows, driver, Python, caminho do `claude.exe` e as
   armadilhas encontradas nas tarefas 1 e 2.
 
 **Commit:** `docs: ambiente Windows no CLAUDE.md (T18)`
@@ -148,6 +168,16 @@ funciona; no Linux, o `pip --dry-run` resolve as mesmas versões de antes.
 - [ ] Conferir que `Ctrl+C` encerra o observador nos dois sistemas e libera a trava.
 
 **Commit:** `fix: encerramento do observador no Windows (T19)`
+
+### Tarefa 7b: testes que não dependem do separador de caminho
+
+**Arquivos:** `tests/test_relatorio_calculos.py` (e outros que aparecerem).
+
+- [ ] `test_duracao_do_audio` compara o caminho com `"/x/reuniao.mp3"`; no Windows o `pathlib` escreve
+  `\x\reuniao.mp3`. Comparar com `str(Path(...))` do próprio teste, sem fixar o separador.
+- [ ] `pytest` inteiro passa no Windows (depois da tarefa 4, que remove o `fcntl`).
+
+**Commit:** `test: caminhos independentes do sistema nos testes (T19)`
 
 ### Tarefa 8: ponta a ponta manual no Windows
 

@@ -162,13 +162,15 @@ Player abaixo de "Transcrição completa" que toca o áudio guardado em `Process
 Relatório de exemplo com reunião fictícia em `exemplos/`, print no README, PRD e `CLAUDE.md` atualizados.
 **Pronto quando:** o README mostra o relatório de exemplo e nenhum dado real foi versionado.
 
-### T18 — Dependências e ambiente no Windows
+### T18 ✅ — Dependências e ambiente no Windows
 
 Instalar Python, ffmpeg e Claude Code no Windows; deixar o `requirements.txt` válido nos dois sistemas
 (pacotes só de Linux marcados com `sys_platform`, PyTorch com CUDA vindo do índice do PyTorch);
 registrar o ambiente Windows no `CLAUDE.md`.
 **Pronto quando:** no Windows, `torch.cuda.is_available()` retorna `True` e `import whisperx` funciona;
 no Linux, a instalação resolve as mesmas versões de antes.
+*Concluída no Windows. A parte do Linux foi simulada com `uv pip compile --python-platform` e ainda
+precisa ser conferida num Linux real (detalhes em `docs/plano-multiplataforma.md`, tarefa 2).*
 
 ### T19 — Núcleo portátil
 
