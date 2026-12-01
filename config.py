@@ -59,8 +59,21 @@ EXTENSOES_VIDEO = frozenset({".mp4", ".mkv", ".webm", ".mov", ".avi"})
 EXTENSOES_ACEITAS = EXTENSOES_AUDIO | EXTENSOES_VIDEO
 
 # --- Claude Code (T7) --------------------------------------------------------
-# Caminho fixo: o serviço systemd não tem ~/.local/bin no PATH.
-CLAUDE_BIN = Path(os.getenv("CLAUDE_BIN") or "~/.local/bin/claude").expanduser()
+# Caminho fixo: o segundo plano (systemd ou Agendador de Tarefas) não tem ~/.local/bin no PATH.
+CLAUDE_PADRAO_LINUX = "~/.local/bin/claude"
+CLAUDE_PADRAO_WINDOWS = "~/.local/bin/claude.exe"  # onde o instalador oficial o coloca
+
+
+def claude_padrao(no_windows: bool) -> str:
+    return CLAUDE_PADRAO_WINDOWS if no_windows else CLAUDE_PADRAO_LINUX
+
+
+def caminho_do_claude(escolhido_no_env: str | None, no_windows: bool) -> Path:
+    """O CLAUDE_BIN do .env, se houver; senão, onde o instalador oficial põe o Claude Code no sistema."""
+    return Path(escolhido_no_env or claude_padrao(no_windows)).expanduser()
+
+
+CLAUDE_BIN = caminho_do_claude(os.getenv("CLAUDE_BIN"), NO_WINDOWS)
 CLAUDE_TIMEOUT = int(os.getenv("CLAUDE_TIMEOUT") or 900)  # segundos (15 min)
 PROMPT_ARQUIVO = PROJETO_DIR / "prompt.md"
 
