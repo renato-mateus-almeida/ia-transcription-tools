@@ -86,6 +86,7 @@ pyannote-database==6.2.0
 pyannote-metrics==4.2.0
 pyannote-pipeline==4.1.0
 pyannoteai-sdk==0.4.0
+PyAudioWPatch==0.2.12.9 ; sys_platform == "win32"
 Pygments==2.21.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
