@@ -203,16 +203,26 @@ gera o relatório HTML sozinho, com o observador rodando à mão.
 O `gravar.sh` vira `gravar.py`. A lógica que não depende do sistema é escrita uma vez; só a captura e o
 aviso mudam por sistema.
 
+**Ordem ajustada (sem máquina Linux disponível):** a tarefa 9 vem primeiro; depois a T21 inteira, que
+pode ser testada no Windows; em seguida as tarefas 10 e 11, com testes automáticos. A tarefa 12 (e o
+"Pronto quando" da T20) espera um Linux de verdade. Até lá o `gravar.sh` continua sendo o atalho do
+Linux, então nada regride.
+
+**Desenho do núcleo:** parar é pedir por arquivo (`<estado>.parar`), não por sinal, porque o Windows
+não entrega sinais entre processos; o guardião segura a trava `<estado>.lock` enquanto vive (o sistema
+a solta se ele morrer), o que substitui o `pgrep`/`/proc` do `gravar.sh`; o limite de duração é
+controlado pelo núcleo, não pelo `-t` do ffmpeg.
+
 ### Tarefa 9: núcleo da gravação
 
 **Arquivos:** novo pacote `gravacao/` (`__init__.py`, `nucleo.py`), `tests/test_gravacao.py`.
 
-- [ ] Teste primeiro, com uma captura falsa: alternar liga e desliga; o arquivo nasce oculto e é
+- [x] Teste primeiro, com uma captura falsa: alternar liga e desliga; o arquivo nasce oculto e é
   renomeado ao parar; gravação vazia é descartada; gravações órfãs são recuperadas; o limite de
   duração encerra a gravação.
-- [ ] Implementar o estado da gravação (arquivo de estado, configurável por `GRAVACAO_ESTADO`), o nome
+- [x] Implementar o estado da gravação (arquivo de estado, configurável por `GRAVACAO_ESTADO`), o nome
   oculto, a finalização com renomeação atômica e a recuperação de órfãs.
-- [ ] A captura e o aviso entram como objetos recebidos de fora (o núcleo não sabe qual é o sistema).
+- [x] A captura e o aviso entram como objetos recebidos de fora (o núcleo não sabe qual é o sistema).
 
 **Commit:** `feat: núcleo da gravação independente do sistema (T20)`
 
