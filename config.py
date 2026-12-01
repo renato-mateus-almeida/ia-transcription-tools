@@ -28,6 +28,14 @@ os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")  # sem telemetria do Hugg
 os.environ.setdefault("PYANNOTE_METRICS_ENABLED", "0")  # pyannote 4 envia métricas por padrão
 os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")     # ONNX Runtime (Microsoft) envia telemetria 1DS
 
+# --- Sistema operacional -----------------------------------------------------
+# Único ponto do núcleo que pergunta em que sistema está rodando.
+NO_WINDOWS = sys.platform == "win32"
+# Como conferir o observador em segundo plano: serviço systemd (Linux) ou tarefa do Agendador (Windows).
+COMO_CONFERIR_O_SEGUNDO_PLANO = (
+    "Get-ScheduledTask -TaskName Transcritor" if NO_WINDOWS else "systemctl --user status transcritor"
+)
+
 # --- Pastas (PRD, seção 6) ---------------------------------------------------
 # TRANSCRICOES_DIR no .env permite trocar a base (ex.: testes numa pasta temporária).
 BASE_DIR = Path(os.getenv("TRANSCRICOES_DIR") or "~/Transcricoes").expanduser()
