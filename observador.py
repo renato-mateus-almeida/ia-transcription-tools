@@ -181,6 +181,12 @@ def avisar_observador_ja_rodando(trava: InstanciaUnica) -> None:
               trava.pid_de_quem_segura(), config.COMO_CONFERIR_O_SEGUNDO_PLANO)
 
 
+def parar_ao_receber_sinal_de_encerramento(parar: threading.Event) -> None:
+    """Cada sinal de encerramento do sistema (Ctrl+C, systemctl stop...) liga o pedido de parada."""
+    for sinal in config.SINAIS_DE_ENCERRAMENTO:
+        signal.signal(sinal, lambda *_: parar.set())
+
+
 def main() -> int:
     config.criar_pastas()
     config.configurar_logs()
@@ -204,8 +210,7 @@ def main() -> int:
         fila.adicionar(p)
 
     parar = threading.Event()
-    signal.signal(signal.SIGTERM, lambda *_: parar.set())  # systemctl stop
-    signal.signal(signal.SIGINT, lambda *_: parar.set())   # Ctrl+C
+    parar_ao_receber_sinal_de_encerramento(parar)
     try:
         while not parar.is_set() and observador.is_alive():
             parar.wait(1)

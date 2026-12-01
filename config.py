@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import signal
 import sys
 import warnings
 from logging.handlers import RotatingFileHandler
@@ -34,6 +35,11 @@ NO_WINDOWS = sys.platform == "win32"
 # Como conferir o observador em segundo plano: serviço systemd (Linux) ou tarefa do Agendador (Windows).
 COMO_CONFERIR_O_SEGUNDO_PLANO = (
     "Get-ScheduledTask -TaskName Transcritor" if NO_WINDOWS else "systemctl --user status transcritor"
+)
+# Sinais que o sistema entrega para pedir o encerramento do observador. O Windows não manda SIGTERM
+# entre processos: lá só chegam Ctrl+C (SIGINT) e Ctrl+Break (SIGBREAK).
+SINAIS_DE_ENCERRAMENTO = (
+    (signal.SIGINT, signal.SIGBREAK) if NO_WINDOWS else (signal.SIGTERM, signal.SIGINT)
 )
 
 # --- Pastas (PRD, seção 6) ---------------------------------------------------
