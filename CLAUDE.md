@@ -108,6 +108,17 @@ ponto; o resto do código não pergunta em que sistema está.
 - O Claude Code roda aqui com PowerShell (principal) e Git Bash. Comandos que pedem elevação
   (`winget` de programas do sistema) são executados pelo usuário; o Claude informa o comando exato.
 - Antes da T18 faltavam Python, ffmpeg e Claude Code CLI; o WSL não está instalado (e não é usado).
+- Instalados na T18 (pelo usuário): Python 3.12.10 (`%LOCALAPPDATA%\Programs\Python\Python312`, com o
+  lançador `py`), ffmpeg 9.1 do winget (`Gyan.FFmpeg`, no PATH do usuário) e Claude Code 2.1.333 em
+  `%USERPROFILE%\.local\bin\claude.exe`. O instalador **não** pôs essa pasta no PATH; o usuário criou
+  `CLAUDE_HOME` e a acrescentou ao PATH à mão. O projeto não depende disso: usa o caminho fixo
+  (`CLAUDE_BIN`). O `install.ps1` (T23) deve conferir o PATH e oferecer a correção.
+- Venv: `py -3.12 -m venv venv` e `venv\Scripts\python.exe -m pip install -r requirements.txt
+  -r requirements-dev.txt` (instala `torch 2.8.0+cu128` do índice do PyTorch).
+- **Armadilha conhecida:** sem o **Microsoft Visual C++ Redistributable (x64)**, `import torch` falha
+  com `WinError 126` em `c10.dll` e o `ctranslate2.dll` não carrega. Instalar com
+  `winget install Microsoft.VCRedist.2015+.x64` (pede elevação; o usuário executa).
+- **Armadilha conhecida (testes):** não fixar `/` em caminhos esperados; no Windows o `pathlib` usa `\`.
 - **Armadilha conhecida:** `python` sem Python instalado abre o atalho da Microsoft Store. Desligar
   em Configurações → Aplicativos → Configurações avançadas → Aliases de execução.
 - **Armadilha conhecida:** o `torch` do PyPI comum vem **sem GPU** no Windows; ele precisa vir do
@@ -119,6 +130,9 @@ ponto; o resto do código não pergunta em que sistema está.
   `SIGTERM` nem `SIGINT` entre processos.
 - O cache do Hugging Face avisa que não consegue criar symlinks: funciona igual, só ocupa mais disco
   (o Modo de Desenvolvedor do Windows resolve).
+- O pyannote avisa `torchcodec is not installed correctly` no Windows: o `torchcodec` não acha as DLLs
+  compartilhadas do FFmpeg (o ffmpeg do winget é estático). É inofensivo aqui, porque o áudio chega ao
+  diarizador já carregado em memória por `whisperx.load_audio()`; nunca passe o caminho do arquivo.
 
 ## Decisões técnicas fixadas no PRD
 
