@@ -54,6 +54,7 @@ def test_chamar_claude_dados_monta_comando_e_entrada(pastas, monkeypatch):
     assert kwargs["input"] == ("Data da reunião: quarta-feira, 18/11/2026.\n\n"
                                "<transcricao>\n[00:00:00] Falante 1: oi\n</transcricao>\n")
     assert kwargs["cwd"] == config.BASE_DIR and "CLAUDECODE" not in kwargs["env"]
+    assert kwargs["encoding"] == "utf-8"  # no Windows o padrão é cp1252 e estraga os acentos
 
 
 @pytest.fixture

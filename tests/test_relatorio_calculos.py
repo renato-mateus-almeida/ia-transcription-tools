@@ -74,6 +74,7 @@ def test_formatar_momento():
 def test_duracao_do_audio(monkeypatch):
     def ok(comando, **kwargs):
         assert comando[0] == "ffprobe" and comando[-1] == "/x/reuniao.mp3"
+        assert kwargs["encoding"] == "utf-8"
         return subprocess.CompletedProcess(comando, 0, stdout="2280.5\n", stderr="")
 
     monkeypatch.setattr(relatorio.subprocess, "run", ok)

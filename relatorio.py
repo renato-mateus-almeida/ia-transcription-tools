@@ -54,7 +54,7 @@ def duracao_do_audio(audio: Path) -> float | None:
     try:
         proc = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(audio)],
-            capture_output=True, text=True, check=True, timeout=60,
+            capture_output=True, text=True, encoding="utf-8", check=True, timeout=60,
         )
         duracao = float(proc.stdout.strip())
     except (subprocess.SubprocessError, OSError, ValueError):
