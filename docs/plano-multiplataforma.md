@@ -357,11 +357,16 @@ for encerrado.
 
 **Arquivos:** novo `install.ps1`.
 
-- [ ] Mesmo comportamento do `install.sh`: idempotente, opções `-Sim`, `-SemModelos`, `-SemServico`,
+- [x] Mesmo comportamento do `install.sh`: idempotente, opções `-Sim`, `-SemModelos`, `-SemServico`,
   `-SemAtalho`.
-- [ ] Confere GPU, Python e ffmpeg (indica o comando `winget` do que faltar), cria o `venv`, cria o
+- [x] Confere GPU, Python e ffmpeg (indica o comando `winget` do que faltar), cria o `venv`, cria o
   `.env` e pede o token sem mostrar na tela, oferece instalar o Claude Code, baixa os modelos, cria as
   pastas, registra a tarefa agendada e cria o atalho.
+
+> Também confere o Visual C++ Redistributable, o tamanho do caminho do projeto (sem caminhos longos
+> liberados, o pip falha no `torch` se a pasta passar de ~100 caracteres), o Modo de Desenvolvedor
+> (antes de baixar modelos) e se a pasta do Claude está no PATH (oferece acrescentar no do usuário).
+> O segundo plano e o atalho reaproveitam `segundo_plano_windows.ps1` e `atalho_windows.ps1`.
 
 **Commit:** `feat: instalador do Windows (T23)`
 
@@ -369,7 +374,9 @@ for encerrado.
 
 **Arquivos:** nenhum (teste).
 
-- [ ] Instalar numa cópia do projeto com `-SemServico -SemAtalho` e depois completo.
+- [x] Instalar numa cópia do projeto com `-SemServico -SemAtalho` e depois completo.
+  (Cópia limpa em pasta curta: 7 min, venv novo com GPU; rodar de novo leva 9 s. Completo no projeto
+  real: 63 s, nada refeito.)
 - [ ] Seguir só o README e conferir que tudo funciona.
 
 **Commit:** nenhum.

@@ -149,6 +149,12 @@ ponto; o resto do código não pergunta em que sistema está.
   Ao parar a tarefa, o filho morre um instante depois e segura a trava; espere antes de iniciar de novo.
   Sem tela, o `config.py` troca `sys.stdout`/`sys.stderr` `None` por descarte e faz todo `subprocess`
   rodar com `CREATE_NO_WINDOW` (sem janelas piscando).
+- Instalação (T23): `install.ps1` (idempotente; `-Sim`, `-SemModelos`, `-SemServico`, `-SemAtalho`).
+  Para testar sem mexer na tarefa e no atalho reais, use `-SemServico -SemAtalho` numa cópia em pasta
+  **curta** (ex.: `%TEMP%\ti`).
+- **Armadilha conhecida (T23):** sem `LongPathsEnabled`, o Windows limita caminhos a 260 caracteres e o
+  arquivo mais fundo do `torch` tem ~140 dentro do venv: com o projeto numa pasta de mais de ~100
+  caracteres (ex.: o scratchpad do Claude), o pip falha com `No such file or directory`.
 - O pyannote avisa `torchcodec is not installed correctly` no Windows: o `torchcodec` não acha as DLLs
   compartilhadas do FFmpeg (o ffmpeg do winget é estático). É inofensivo aqui, porque o áudio chega ao
   diarizador já carregado em memória por `whisperx.load_audio()`; nunca passe o caminho do arquivo.
