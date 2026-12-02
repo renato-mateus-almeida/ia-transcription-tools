@@ -197,11 +197,14 @@ pela segunda chamada do atalho, notificação do Windows e atalho `.lnk` com `Ct
 *Concluída no Windows (atalho real → gravação → relatório). O `gravar.py` e o núcleo comum vieram
 para cá; o adaptador do Linux segue pendente na T20.*
 
-### T22 — Segundo plano no Windows
+### T22 ✅ — Segundo plano no Windows
 
 Registrar o observador como tarefa do Agendador de Tarefas ao fazer logon, com reinício em caso de
 falha, rodando o Python do venv sem janela.
 **Pronto quando:** o observador sobe após reiniciar o computador e volta sozinho se for encerrado.
+*Concluída: tarefa `Transcritor` (`segundo_plano_windows.ps1`), que subiu após o reinício e voltou em
+menos de 1 minuto depois de encerrada à força. Roda com prioridade normal (a padrão do Agendador deixava
+a transcrição cerca de 4 vezes mais lenta).*
 
 ### T23 — Instalador do Windows
 

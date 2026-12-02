@@ -341,8 +341,8 @@ aparece em `Entrada` só ao parar.
 
 **Arquivos:** nenhum (teste).
 
-- [ ] Reiniciar o computador e conferir que o observador sobe sozinho.
-- [ ] Encerrar o processo à força e conferir que ele volta.
+- [x] Reiniciar o computador e conferir que o observador sobe sozinho.
+- [x] Encerrar o processo à força e conferir que ele volta.
 
 **Commit:** nenhum.
 

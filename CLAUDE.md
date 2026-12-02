@@ -137,6 +137,18 @@ ponto; o resto do código não pergunta em que sistema está.
   transcrição roda sem rede. Só é preciso religar para baixar modelos de novo.
 - **Armadilha conhecida:** o PowerShell 5.1 lê `.ps1` sem BOM como cp1252 e quebra com acentos: salvar
   os scripts `.ps1` (ex.: `install.ps1`, T23) em UTF-8 **com BOM**.
+- Segundo plano (T22): tarefa `Transcritor` do Agendador, registrada por `segundo_plano_windows.ps1`
+  (idempotente, `-Remover`), rodando `venv\Scripts\pythonw.exe observador.py`. Ela tem um gatilho no
+  logon e outro que tenta iniciar a cada minuto (`IgnoreNew`): o "reiniciar se falhar" não age quando o
+  programa morre depois de iniciado. Nunca rodar um observador manual com a tarefa ativa.
+- **Armadilha conhecida (T22):** a prioridade padrão das tarefas do Agendador é 7 (abaixo do normal),
+  que também baixa a de disco e memória e deixa a transcrição cerca de 4 vezes mais lenta. O script
+  usa `-Priority 4`. A repetição de um gatilho de logon só começa no próximo logon, por isso existe o
+  gatilho "uma vez" que repete.
+- **Armadilha conhecida (T22):** o `pythonw.exe` do venv é um lançador que abre o Python real como filho.
+  Ao parar a tarefa, o filho morre um instante depois e segura a trava; espere antes de iniciar de novo.
+  Sem tela, o `config.py` troca `sys.stdout`/`sys.stderr` `None` por descarte e faz todo `subprocess`
+  rodar com `CREATE_NO_WINDOW` (sem janelas piscando).
 - O pyannote avisa `torchcodec is not installed correctly` no Windows: o `torchcodec` não acha as DLLs
   compartilhadas do FFmpeg (o ffmpeg do winget é estático). É inofensivo aqui, porque o áudio chega ao
   diarizador já carregado em memória por `whisperx.load_audio()`; nunca passe o caminho do arquivo.
