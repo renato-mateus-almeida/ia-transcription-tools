@@ -316,9 +316,16 @@ aparece em `Entrada` só ao parar.
 
 **Arquivos:** novo script de registro da tarefa (usado depois pelo `install.ps1`).
 
-- [ ] Tarefa do Agendador "ao fazer logon" do usuário, rodando `venv\Scripts\pythonw.exe observador.py`
+- [x] Tarefa do Agendador "ao fazer logon" do usuário, rodando `venv\Scripts\pythonw.exe observador.py`
   na pasta do projeto, com "reiniciar se falhar" e sem limite de tempo de execução.
-- [ ] Comandos equivalentes aos do systemd: ver estado, parar, iniciar, reiniciar, desativar.
+- [x] Comandos equivalentes aos do systemd: ver estado, parar, iniciar, reiniciar, desativar.
+
+> Feito em `segundo_plano_windows.ps1`. O "reiniciar se falhar" do Agendador só age quando a tarefa
+> não consegue iniciar, e não quando o programa morre depois. Por isso há um segundo gatilho que tenta
+> iniciar a cada minuto, com `IgnoreNew` (ignorado enquanto o observador roda). A repetição de um
+> gatilho de logon só valeria a partir do próximo logon. Sem tela (`pythonw`), o `config.py` troca
+> `sys.stdout`/`sys.stderr` `None` por descarte e faz todo `subprocess` (inclusive o ffmpeg do
+> WhisperX) rodar com `CREATE_NO_WINDOW`, para não abrir janelas.
 
 **Commit:** `feat: observador como tarefa agendada no Windows (T22)`
 

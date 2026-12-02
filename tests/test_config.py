@@ -1,6 +1,28 @@
+import os
+import subprocess
+import sys
 from pathlib import Path
 
-from config import caminho_do_claude
+import pytest
+
+from config import _saida_ou_descarte, caminho_do_claude
+
+
+def test_sem_tela_a_saida_vira_descarte():
+    descarte = _saida_ou_descarte(None)
+    assert descarte.name == os.devnull
+    descarte.write("barra de progresso")  # não quebra
+
+
+def test_com_tela_a_saida_continua_a_mesma():
+    assert _saida_ou_descarte(sys.__stderr__) is sys.__stderr__
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="só o Windows abre janela para programas de console")
+def test_no_windows_programas_chamados_rodam_sem_janela():
+    processo = subprocess.Popen([sys.executable, "-c", "pass"], creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+    processo.wait()
+    assert type(processo).__name__ == "_ProcessoSemJanela"
 
 
 def test_sem_claude_bin_no_linux_usa_o_padrao_do_linux():

@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import os
 import signal
+import subprocess
 import sys
 import tempfile
 import warnings
@@ -42,6 +43,34 @@ COMO_CONFERIR_O_SEGUNDO_PLANO = (
 SINAIS_DE_ENCERRAMENTO = (
     (signal.SIGINT, signal.SIGBREAK) if NO_WINDOWS else (signal.SIGTERM, signal.SIGINT)
 )
+
+
+# --- Processos sem tela (T22) --------------------------------------------------
+# No Windows, o observador (tarefa agendada) e a gravação (atalho) rodam com pythonw, sem tela:
+# sys.stdout e sys.stderr ficam None, e cada programa de console chamado (ffmpeg, ffprobe, claude)
+# abriria uma janela própria na frente do usuário.
+class _ProcessoSemJanela(subprocess.Popen):
+    """Todo programa chamado, inclusive pelas bibliotecas (ex.: o ffmpeg do WhisperX), roda sem janela."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        kwargs["creationflags"] = kwargs.get("creationflags", 0) | subprocess.CREATE_NO_WINDOW
+        super().__init__(*args, **kwargs)
+
+
+def _esconder_janelas_dos_programas_chamados() -> None:
+    """Troca o Popen do módulo subprocess; subprocess.run e as bibliotecas usam o trocado."""
+    if NO_WINDOWS:
+        subprocess.Popen = _ProcessoSemJanela
+
+
+def _saida_ou_descarte(saida):
+    """A saída da tela, ou um descarte quando não há tela (bibliotecas que escrevem nela não quebram)."""
+    return saida if saida is not None else open(os.devnull, "w", encoding="utf-8")
+
+
+_esconder_janelas_dos_programas_chamados()
+sys.stdout = _saida_ou_descarte(sys.stdout)
+sys.stderr = _saida_ou_descarte(sys.stderr)
 
 # --- Pastas (PRD, seção 6) ---------------------------------------------------
 # TRANSCRICOES_DIR no .env permite trocar a base (ex.: testes numa pasta temporária).

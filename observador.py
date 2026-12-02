@@ -1,7 +1,8 @@
 """Observador da pasta Entrada: transcreve, gera o relatório HTML e move o original para Processados.
 
-É o programa que o serviço systemd executa (T10).
-Rodar:  venv/bin/python observador.py      (Ctrl+C para parar)
+É o programa que o segundo plano executa: serviço systemd no Linux (T10), tarefa agendada
+"Transcritor" no Windows (T22, roda com pythonw, sem tela).
+Rodar:  venv/bin/python observador.py   ou   venv\\Scripts\\python.exe observador.py   (Ctrl+C para parar)
 
 - Detecta arquivos novos via inotify (watchdog), sem polling da pasta.
 - Processa um arquivo por vez, em ordem de chegada; ao iniciar, trata os pendentes.
