@@ -33,6 +33,9 @@ $Observador = Join-Path $Projeto "observador.py"
 $Usuario = "$env:USERDOMAIN\$env:USERNAME"
 $IntervaloEntreTentativas = New-TimeSpan -Minutes 1
 $SemLimiteDeTempo = [TimeSpan]::Zero
+# O padrão do Agendador é 7 (abaixo do normal), que também baixa a prioridade de disco e de memória e
+# deixa a transcrição bem mais lenta (o modelo demora a carregar). 4 é a prioridade normal.
+$PrioridadeNormal = 4
 
 function Remove-TarefaDoObservador {
     if (Get-ScheduledTask -TaskName $NomeDaTarefa -ErrorAction SilentlyContinue) {
@@ -59,7 +62,7 @@ function New-GatilhosDoObservador {
 }
 
 function New-ConfiguracaoDaTarefa {
-    return New-ScheduledTaskSettingsSet -ExecutionTimeLimit $SemLimiteDeTempo -MultipleInstances IgnoreNew `
+    return New-ScheduledTaskSettingsSet -ExecutionTimeLimit $SemLimiteDeTempo -Priority $PrioridadeNormal -MultipleInstances IgnoreNew `
         -RestartCount 3 -RestartInterval $IntervaloEntreTentativas -StartWhenAvailable `
         -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 }
