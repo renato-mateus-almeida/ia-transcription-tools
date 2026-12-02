@@ -206,10 +206,12 @@ falha, rodando o Python do venv sem janela.
 menos de 1 minuto depois de encerrada à força. Roda com prioridade normal (a padrão do Agendador deixava
 a transcrição cerca de 4 vezes mais lenta).*
 
-### T23 — Instalador do Windows
+### T23 ✅ — Instalador do Windows
 
 `install.ps1` idempotente com as mesmas etapas e opções do `install.sh`.
 **Pronto quando:** uma instalação limpa no Windows funciona seguindo só o README.
+*Concluída: `install.ps1` instalou do zero numa cópia limpa (~7 min) seguindo só o README; rodado de
+novo, só confere o que já existe (~9 s). Na instalação real, atualizou a tarefa `Transcritor` e o atalho.*
 
 ### T24 — Documentação e testes nos dois sistemas
 

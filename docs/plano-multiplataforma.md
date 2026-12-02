@@ -377,7 +377,7 @@ for encerrado.
 - [x] Instalar numa cópia do projeto com `-SemServico -SemAtalho` e depois completo.
   (Cópia limpa em pasta curta: 7 min, venv novo com GPU; rodar de novo leva 9 s. Completo no projeto
   real: 63 s, nada refeito.)
-- [ ] Seguir só o README e conferir que tudo funciona.
+- [x] Seguir só o README e conferir que tudo funciona.
 
 **Commit:** nenhum.
 
