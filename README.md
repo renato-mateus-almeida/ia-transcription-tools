@@ -104,19 +104,19 @@ Não é preciso instalar o CUDA Toolkit: o PyTorch traz o próprio runtime CUDA.
 
 ## Suporte a Windows
 
-> **Em desenvolvimento** na branch `feat/multiplataforma`. Por enquanto, as instruções de instalação e
-> uso abaixo valem só para o Linux.
+> **Em desenvolvimento** na branch `feat/multiplataforma`. Já funciona: veja
+> [Instalação no Windows](#instalação-no-windows). As demais seções ainda descrevem o Linux.
 
 O mesmo código vai rodar nos dois sistemas: o núcleo em Python (observar a pasta, transcrever, gerar o
 relatório) é igual, e só muda o que depende do sistema.
 
 | Parte | Linux | Windows |
 |---|---|---|
-| Transcrição, Claude e relatório | ✅ | Núcleo igual (T19) |
-| Gravação (microfone + áudio do sistema) | ffmpeg + PulseAudio | WASAPI com loopback (T21) |
-| Atalho `Ctrl+Shift+Alt+F7` | Cinnamon | Atalho `.lnk` (T21) |
-| Segundo plano, iniciando no login | systemd | Agendador de Tarefas (T22) |
-| Instalador | `install.sh` | `install.ps1` (T23) |
+| Transcrição, Claude e relatório | ✅ | ✅ Núcleo igual (T19) |
+| Gravação (microfone + áudio do sistema) | ffmpeg + PulseAudio | ✅ WASAPI com loopback (T21) |
+| Atalho `Ctrl+Shift+Alt+F7` | Cinnamon | ✅ Atalho `.lnk` (T21) |
+| Segundo plano, iniciando no login | systemd | ✅ Agendador de Tarefas (T22) |
+| Instalador | `install.sh` | ✅ `install.ps1` (T23) |
 
 O andamento está no [PRD](docs/PRD.md) (T18 a T24) e os passos no
 [plano](docs/plano-multiplataforma.md).
@@ -131,7 +131,9 @@ O modelo de separação de falantes exige aceitar os termos de uso (gratuito):
 2. Logado na mesma conta, aceite os termos em
    <https://huggingface.co/pyannote/speaker-diarization-community-1>.
 
-### Instalação rápida
+### Instalação rápida (Linux)
+
+No Windows, veja [Instalação no Windows](#instalação-no-windows).
 
 ```bash
 git clone https://github.com/renato-mateus-almeida/ia-transcription-tools.git
@@ -213,6 +215,85 @@ systemctl --user enable --now transcritor
 com o comando `/caminho/do/projeto/gravar.sh` e a tecla `Ctrl+Shift+Alt+F7`.
 
 </details>
+
+### Instalação no Windows
+
+Testado no Windows 11 com RTX 3060. Faça antes o passo [Antes de começar: Hugging Face](#antes-de-começar-hugging-face).
+
+**1. Programas do sistema.** Instale o driver da NVIDIA (pelo site da NVIDIA ou pelo GeForce
+Experience/NVIDIA App). Depois, rode no PowerShell cada comando abaixo. Alguns pedem permissão de
+administrador.
+
+```powershell
+winget install Python.Python.3.12
+winget install Gyan.FFmpeg
+winget install Microsoft.VCRedist.2015+.x64
+winget install Git.Git
+```
+
+Feche e abra o PowerShell de novo, para ele enxergar os programas novos.
+
+**2. Modo de Desenvolvedor.** Ligue em *Configurações → Sistema → Para desenvolvedores → Modo de
+Desenvolvedor*. Ele só é necessário para o primeiro download dos modelos (sem ele, o download falha
+com `WinError 1314`) e pode ser desligado depois.
+
+**3. Baixar o projeto e instalar.** Use uma pasta de caminho curto, como a sua pasta de usuário: o
+Windows limita caminhos a 260 caracteres, e o PyTorch não instala dentro de uma pasta muito funda.
+
+Enquanto o suporte a Windows não chega à `main`, clone a branch `feat/multiplataforma` (`-b`):
+
+```powershell
+cd $env:USERPROFILE
+git clone -b feat/multiplataforma https://github.com/renato-mateus-almeida/ia-transcription-tools.git
+cd ia-transcription-tools
+powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+```
+
+O `-ExecutionPolicy Bypass` libera a execução só desse script, sem mudar a configuração do Windows.
+Como no Linux, o instalador pode ser executado quantas vezes quiser e só faz o que ainda falta:
+
+1. confere a GPU, o tamanho do caminho do projeto, o Python, o ffmpeg e o Visual C++. Se faltar algo,
+   mostra o comando `winget` exato e para. Ele nunca roda nada como administrador;
+2. cria o ambiente virtual e instala as dependências (a primeira vez baixa alguns GB);
+3. cria o `.env` e pede o token do Hugging Face (digitado sem aparecer na tela);
+4. oferece instalar o Claude Code, se ele não existir. Se a pasta dele não estiver no PATH, oferece
+   acrescentá-la ao PATH do usuário;
+5. baixa os modelos uma única vez (~5 GB);
+6. cria as pastas em `%USERPROFILE%\Transcricoes`;
+7. registra a tarefa agendada `Transcritor`, que roda o observador sem janela, sobe a cada logon e
+   volta em até 1 minuto se for encerrada;
+8. cria o atalho `Ctrl+Shift+Alt+F7` (um atalho no Menu Iniciar, em *Transcritor → Gravar reunião*).
+
+| Opção | Efeito |
+|---|---|
+| `-Sim` | Responde "sim" a todas as perguntas (não pede o token) |
+| `-SemModelos` | Não baixa os modelos agora |
+| `-SemServico` | Não registra a tarefa agendada |
+| `-SemAtalho` | Não cria o atalho de teclado |
+
+**4. Login no Claude Code.** Se o instalador avisar que ainda falta o login, rode uma vez e siga as
+instruções:
+
+```powershell
+& "$env:USERPROFILE\.local\bin\claude.exe"
+```
+
+**5. Testar.** Aperte `Ctrl+Shift+Alt+F7`: aparece a notificação "🔴 Gravando...". Fale alguma coisa
+com um áudio tocando e aperte de novo: aparece "✅ Gravação salva". Alguns minutos depois, o relatório
+aparece em `%USERPROFILE%\Transcricoes\Notas`. Para acompanhar o observador:
+
+```powershell
+Get-Content "$env:USERPROFILE\Transcricoes\logs\transcritor.log" -Wait -Tail 20
+```
+
+| Ação | Comando (equivalente ao `systemctl --user ... transcritor`) |
+|---|---|
+| Ver o estado | `Get-ScheduledTask Transcritor \| Get-ScheduledTaskInfo` |
+| Parar (volta em até 1 minuto) | `Stop-ScheduledTask Transcritor` |
+| Iniciar | `Start-ScheduledTask Transcritor` |
+| Desativar / reativar | `Disable-ScheduledTask Transcritor` / `Enable-ScheduledTask Transcritor` |
+| Remover a tarefa | `powershell -ExecutionPolicy Bypass -File segundo_plano_windows.ps1 -Remover` |
+| Remover o atalho | `powershell -ExecutionPolicy Bypass -File atalho_windows.ps1 -Remover` |
 
 ## Uso
 
