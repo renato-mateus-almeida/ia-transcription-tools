@@ -270,10 +270,10 @@ vozes e todos os testes da T9 continuam passando.
 
 **Arquivos:** novo `gravacao/windows.py`, `requirements.txt` (PyAudioWPatch só no Windows).
 
-- [ ] Gravar o microfone padrão e o loopback da saída padrão atual (sem nomes de dispositivo fixos).
-- [ ] Decidir no plano curto da tarefa como misturar as duas fontes em MP3: entregar o áudio ao ffmpeg
+- [x] Gravar o microfone padrão e o loopback da saída padrão atual (sem nomes de dispositivo fixos).
+- [x] Decidir no plano curto da tarefa como misturar as duas fontes em MP3: entregar o áudio ao ffmpeg
   durante a gravação, ou gravar dois WAV ocultos e misturar ao parar. Registrar a decisão e o motivo.
-- [ ] Respeitar o limite de duração e o nome oculto.
+- [x] Respeitar o limite de duração e o nome oculto.
 
 **Commit:** `feat: captura do microfone e do áudio do sistema no Windows (T21)`
 
@@ -281,9 +281,9 @@ vozes e todos os testes da T9 continuam passando.
 
 **Arquivos:** `gravacao/windows.py`.
 
-- [ ] A segunda chamada do atalho encontra a gravação em andamento e pede que ela pare (o Windows não
+- [x] A segunda chamada do atalho encontra a gravação em andamento e pede que ela pare (o Windows não
   tem `SIGINT` entre processos: usar um sinal próprio, como um arquivo ou evento nomeado).
-- [ ] O MP3 fica completo e tocável depois de parar.
+- [x] O MP3 fica completo e tocável depois de parar.
 
 **Commit:** `feat: parar a gravação no Windows (T21)`
 
@@ -291,7 +291,7 @@ vozes e todos os testes da T9 continuam passando.
 
 **Arquivos:** `gravacao/windows.py`, `requirements.txt` (se precisar de biblioteca).
 
-- [ ] Notificação do Windows ao iniciar, ao salvar e em erro, com os mesmos textos do Linux.
+- [x] Notificação do Windows ao iniciar, ao salvar e em erro, com os mesmos textos do Linux.
 
 **Commit:** `feat: avisos da gravação no Windows (T21)`
 
@@ -299,14 +299,22 @@ vozes e todos os testes da T9 continuam passando.
 
 **Arquivos:** novo script de criação do atalho (usado depois pelo `install.ps1`).
 
-- [ ] Criar um atalho `.lnk` no Menu Iniciar com a tecla `Ctrl+Shift+Alt+F7`, rodando
+- [x] Criar um atalho `.lnk` no Menu Iniciar com a tecla `Ctrl+Shift+Alt+F7`, rodando
   `venv\Scripts\pythonw.exe gravar.py` (sem janela de console).
-- [ ] Testar com a saída de áudio trocada durante a vida do computador (alto-falante, fone).
+- [x] Testar com a saída de áudio trocada durante a vida do computador (alto-falante, fone).
 
 **Commit:** `feat: atalho de gravação no Windows (T21)`
 
 **Pronto quando (T21):** no Windows, o atalho inicia e para, a gravação tem as duas vozes e o arquivo
 aparece em `Entrada` só ao parar.
+
+> Concluída. A mistura acontece durante a gravação: o Python soma o microfone e o loopback, no ritmo do
+> microfone, porque o loopback não entrega nada no silêncio. O áudio do sistema é nivelado, porque o
+> loopback vem depois do volume geral. O resultado vai direto ao ffmpeg, então o que já foi gravado
+> toca mesmo se o computador cair. Por falta de máquina Linux, o `gravar.py` e o núcleo (`gravacao/nucleo.py`)
+> subiram para a T21. A tarefa 14 virou o pedido de parada por arquivo do núcleo, comum aos dois
+> sistemas. O atalho real foi testado com dispositivos diferentes: webcam C922 com monitor AOC, e
+> Yeti com fone i2GO.
 
 ---
 

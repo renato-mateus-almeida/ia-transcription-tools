@@ -189,11 +189,13 @@ PulseAudio) e aviso (`notify-send`).
 **Pronto quando:** no Linux, o atalho inicia e para pelo `gravar.py`, a gravação tem as duas vozes e os
 testes da T9 continuam passando.
 
-### T21 — Gravação no Windows
+### T21 ✅ — Gravação no Windows
 
 Adaptador do Windows: microfone padrão + loopback da saída padrão (WASAPI), MP3 com nome oculto, parada
 pela segunda chamada do atalho, notificação do Windows e atalho `.lnk` com `Ctrl+Shift+Alt+F7`.
 **Pronto quando:** no Windows, o atalho inicia e para, e a gravação tem as duas vozes.
+*Concluída no Windows (atalho real → gravação → relatório). O `gravar.py` e o núcleo comum vieram
+para cá; o adaptador do Linux segue pendente na T20.*
 
 ### T22 — Segundo plano no Windows
 
