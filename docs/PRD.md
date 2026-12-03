@@ -160,10 +160,13 @@ Template da Opção B (`templates/relatorio.html.j2`) com fonte embutida, `relat
 Player abaixo de "Transcrição completa" que toca o áudio guardado em `Processados` (o HTML só aponta para o arquivo, sem embuti-lo), destacando a fala que está tocando; clicar num horário posiciona o áudio naquele ponto. Se o áudio não estiver mais lá, o relatório avisa e continua funcionando.
 **Pronto quando:** um áudio processado pelo serviço gera um relatório cujo player toca o arquivo de `Processados` no Chrome e no Firefox, destaca a fala atual e mostra o aviso quando o áudio é removido.
 
-### T17 — Exemplo e documentação
+### T17 ✅ — Exemplo e documentação
 
 Relatório de exemplo com reunião fictícia em `exemplos/`, print no README, PRD e `CLAUDE.md` atualizados.
 **Pronto quando:** o README mostra o relatório de exemplo e nenhum dado real foi versionado.
+*Concluída: reunião fictícia em `exemplos/` (transcrição, dados e relatório), print em
+`docs/img/relatorio-exemplo.png` no README, e README, PRD, `CLAUDE.md` e `install.sh` trocados de nota
+em Markdown para relatório em HTML.*
 
 ### T18 ✅ — Dependências e ambiente no Windows
 
