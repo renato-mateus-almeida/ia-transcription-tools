@@ -1,7 +1,8 @@
 # 🎙️ Transcritor Automático de Reuniões
 
 > Aperte um atalho para gravar a reunião. Ao parar, receba a transcrição com os falantes
-> identificados e uma nota organizada em Markdown — com a transcrição feita **localmente, na sua GPU**.
+> identificados e um relatório em HTML com resumo, tarefas e decisões — com a transcrição feita
+> **localmente, na sua GPU**.
 
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776AB?logo=python&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux%20Mint%20%2F%20Ubuntu-87CF3E?logo=linuxmint&logoColor=white)
@@ -9,13 +10,14 @@
 ![Testes](https://github.com/renato-mateus-almeida/ia-transcription-tools/actions/workflows/testes.yml/badge.svg)
 ![CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-76B900?logo=nvidia&logoColor=white)
 ![WhisperX](https://img.shields.io/badge/WhisperX-large--v3-412991)
-![Claude Code](https://img.shields.io/badge/notas-Claude%20Code-D97757?logo=anthropic&logoColor=white)
+![Claude Code](https://img.shields.io/badge/relat%C3%B3rio-Claude%20Code-D97757?logo=anthropic&logoColor=white)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
 
 Ferramenta pessoal para Linux e Windows que grava reuniões (microfone **e** áudio do sistema), transcreve em
 português com [WhisperX](https://github.com/m-bain/whisperX) — com marcação de tempo por palavra e
 separação de falantes — e usa o [Claude Code](https://claude.com/claude-code) em modo não interativo
-(`claude -p`) para gerar uma nota com resumo, decisões, tarefas, pontos técnicos e dúvidas em aberto.
+(`claude -p`) para gerar um relatório em HTML com resumo, tarefas, pontos técnicos, decisões e dúvidas
+em aberto, ligados aos momentos da conversa. Veja o [exemplo](#exemplo-de-relatório).
 Tudo roda em segundo plano e sobe no login: no Linux como serviço do systemd, no Windows como tarefa
 do Agendador de Tarefas.
 
@@ -31,6 +33,7 @@ do Agendador de Tarefas.
 - [Configuração](#configuração)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Decisões técnicas](#decisões-técnicas)
+- [Testes](#testes)
 - [Desempenho](#desempenho)
 - [Solução de problemas](#solução-de-problemas)
 - [Limitações](#limitações)
@@ -47,7 +50,7 @@ flowchart LR
     B -->|"eventos de arquivo (watchdog)"| D["observador.py<br/>systemd / Agendador"]
     D --> E["transcricao.py<br/>WhisperX large-v3 + pyannote<br/>🔒 local, na GPU"]
     E -->|"[00:01:23] Falante 1: ..."| F[("Brutas")]
-    F --> G["analise.py<br/>claude -p + prompt.md"]
+    F --> G["analise.py + relatorio.py<br/>claude -p → dados → HTML"]
     G --> H[("Notas")]
     D -->|"depois do sucesso"| I[("Processados")]
 ```
@@ -60,8 +63,10 @@ flowchart LR
 3. **Transcrição local** — o WhisperX transcreve com o modelo `large-v3` (float16, na GPU), alinha cada
    palavra ao instante exato do áudio e o pyannote identifica quem falou quando. O resultado vai para
    `Brutas/` no formato `[00:01:23] Falante 1: ...`.
-4. **Nota** — o texto é enviado ao `claude -p` junto com as instruções de [`prompt.md`](prompt.md). A
-   nota é salva em `Notas/AAAA-MM-DD_HHMM_nome.md`, e o áudio original é movido para `Processados/`.
+4. **Relatório** — o texto é enviado ao `claude -p` junto com as instruções de [`prompt.md`](prompt.md),
+   que devolve os dados da reunião num formato validado (JSON, guardado em `Brutas/`). O
+   [`relatorio.py`](relatorio.py) monta o HTML em `Notas/AAAA-MM-DD_HHMM_nome.html`, e o áudio original é
+   movido para `Processados/`.
 
 ## Destaques
 
@@ -70,11 +75,11 @@ flowchart LR
   Bluetooth, USB…), sem nomes de dispositivo fixos.
 - **Transcrição em português de qualidade** — Whisper `large-v3`, alinhamento por palavra
   (wav2vec2 em português) e separação de falantes (pyannote).
-- **Notas úteis** — cinco seções fixas; o Claude corrige termos técnicos e nomes mal transcritos,
-  sem inventar o que não está na conversa.
+- **Relatório útil** — cinco seções fixas, cada item ligado ao momento da conversa e um player do
+  áudio; o Claude corrige termos técnicos e nomes mal transcritos, sem inventar o que não está na conversa.
 - **Feito para rodar sozinho** — sobe no login (serviço systemd do usuário no Linux, tarefa do
   Agendador no Windows), retoma o que ficou pendente e volta sozinho se cair.
-- **Robusto** — um arquivo por vez, sem reprocessar; se só a nota falhar, a transcrição é
+- **Robusto** — um arquivo por vez, sem reprocessar; se só o relatório falhar, a transcrição é
   reaproveitada na próxima tentativa; gravações interrompidas são recuperadas; nunca dois observadores
   ao mesmo tempo.
 
@@ -83,12 +88,12 @@ flowchart LR
 | Etapa | Onde acontece |
 |---|---|
 | Gravação, transcrição, alinhamento e separação de falantes | **No seu computador** (GPU). O áudio nunca sai da máquina. |
-| Geração da nota | O **texto** da transcrição é enviado ao Claude pelo `claude -p`, usando o seu plano. |
+| Geração do relatório | O **texto** da transcrição é enviado ao Claude pelo `claude -p`, usando o seu plano. O HTML é montado no computador. |
 
 Depois da instalação, a transcrição roda **sem acesso à rede**: o `config.py` liga o modo offline do
 Hugging Face e desliga duas telemetrias que vêm **ativadas por padrão** nas bibliotecas — a do
 pyannote 4 e a do ONNX Runtime (usado pelo faster-whisper). Isso foi verificado no Linux com `strace`:
-zero conexões externas durante a transcrição. O `config.py` é o mesmo nos dois sistemas. Gravações, transcrições e notas nunca são versionadas
+zero conexões externas durante a transcrição. O `config.py` é o mesmo nos dois sistemas. Gravações, transcrições e relatórios nunca são versionados
 (veja o [`.gitignore`](.gitignore)).
 
 ## Requisitos
@@ -107,7 +112,7 @@ Não é preciso instalar o CUDA Toolkit: o PyTorch traz o próprio runtime CUDA.
 
 ## Linux e Windows
 
-O núcleo em Python (observar a pasta, transcrever, gerar a nota) é o mesmo nos dois sistemas. Só muda
+O núcleo em Python (observar a pasta, transcrever, gerar o relatório) é o mesmo nos dois sistemas. Só muda
 o que depende do sistema:
 
 | Parte | Linux | Windows |
@@ -294,7 +299,7 @@ Os comandos da tarefa agendada estão em [Comandos do segundo plano](#comandos-d
 1. Aperte **`Ctrl+Shift+Alt+F7`** — aparece a notificação **"🔴 Gravando..."**.
 2. Faça a reunião normalmente (chamada, vídeo, conversa presencial…).
 3. Aperte **`Ctrl+Shift+Alt+F7`** de novo — **"✅ Gravação salva (mm:ss)"**.
-4. Em alguns minutos a nota aparece em `~/Transcricoes/Notas/` (no Windows,
+4. Em alguns minutos o relatório aparece em `~/Transcricoes/Notas/` (no Windows,
    `%USERPROFILE%\Transcricoes\Notas`).
 
 Use fone de ouvido em chamadas: com caixa de som, o microfone também capta o áudio do computador e a
@@ -311,36 +316,40 @@ Formatos aceitos: `.mp3 .wav .m4a .ogg .flac .opus .aac .wma .mp4 .mkv .webm .mo
 | Pasta (`~/Transcricoes/` ou `%USERPROFILE%\Transcricoes\`) | Conteúdo |
 |---|---|
 | `Entrada/` | Arquivos aguardando processamento |
-| `Brutas/` | Transcrições brutas com falantes (`.txt`) |
-| `Notas/` | Notas finais em Markdown |
+| `Brutas/` | Transcrições brutas com falantes (`.txt`) e os dados do relatório (`.json`) |
+| `Notas/` | Relatórios em HTML (abra no navegador) |
 | `Processados/` | Áudios e vídeos originais já tratados |
 | `logs/` | `transcritor.log` (processamento) e `gravacao.log` (gravações) |
 
-### Exemplo de nota
+### Exemplo de relatório
 
-*Exemplo fictício, para ilustrar o formato.*
+*Reunião fictícia, gerada a partir de [`exemplos/transcricao-exemplo.txt`](exemplos/transcricao-exemplo.txt).
+Abra o [relatório completo](exemplos/relatorio-exemplo.html) no navegador (baixe o arquivo: o GitHub
+mostra só o código).*
 
-```markdown
-# Reunião 12/11/2026 14:30 — reuniao_2026-11-12_143012
+![Relatório de exemplo: índice lateral, faixa de quem falou quando, resumo executivo e tarefas](docs/img/relatorio-exemplo.png)
 
-## Resumo executivo
-Alinhamento semanal do time de backend sobre a migração do serviço de pagamentos para o
-Kubernetes. A migração foi adiada uma semana para concluir os testes de carga.
+O relatório traz:
 
-## Decisões tomadas
-- Adiar a migração para o dia 19/11.
-- Manter o PostgreSQL 15 até o fim do trimestre.
+- **título e resumo executivo** da reunião;
+- **quem falou quando**, numa faixa do tempo, com o tempo de fala de cada pessoa (os nomes aparecem
+  quando alguém é chamado pelo nome na conversa);
+- **tarefas** com responsável e prazo, **pontos técnicos**, **decisões tomadas** e **dúvidas em aberto**;
+- **horários clicáveis** em cada item, que levam à fala correspondente na transcrição completa;
+- **player do áudio** (o arquivo em `Processados/`), que destaca a fala que está tocando;
+- versão para impressão e leitura no celular, sem depender de internet.
 
-## Tarefas
-- [ ] Rodar o teste de carga no ambiente de homologação — Ana (Falante 2) (até 15/11)
-- [ ] Atualizar o runbook de rollback — responsável não identificado
+### Regerar um relatório sem chamar o Claude
 
-## Pontos técnicos
-- O pod de pagamentos estoura a memória com mais de 500 requisições por segundo.
-- Proposta de usar HPA com limite de 6 réplicas.
+Os dados de cada reunião ficam em `Brutas/<nome>.json`. Para remontar o HTML (por exemplo, depois de
+mudar o template), sem gastar o plano do Claude:
 
-## Dúvidas em aberto
-- O time de infraestrutura libera a janela de manutenção do dia 19?
+```bash
+venv/bin/python relatorio.py ~/Transcricoes/Brutas/<nome>.json
+```
+
+```powershell
+venv\Scripts\python.exe relatorio.py $env:USERPROFILE\Transcricoes\Brutas\<nome>.json
 ```
 
 ### Comandos do segundo plano
@@ -365,7 +374,7 @@ Linux:
 
 ```bash
 venv/bin/python transcricao.py ~/reuniao.mp3        # só transcreve → Brutas/reuniao.txt
-venv/bin/python analise.py ~/Transcricoes/Brutas/reuniao.txt   # só gera a nota
+venv/bin/python analise.py ~/Transcricoes/Brutas/reuniao.txt   # só gera o relatório
 venv/bin/python observador.py                       # observador em primeiro plano (Ctrl+C para sair)
 ./gravar.sh                                         # liga/desliga a gravação, como o atalho
 ```
@@ -374,7 +383,7 @@ Windows (PowerShell):
 
 ```powershell
 venv\Scripts\python.exe transcricao.py $env:USERPROFILE\reuniao.mp3   # só transcreve
-venv\Scripts\python.exe analise.py $env:USERPROFILE\Transcricoes\Brutas\reuniao.txt   # só gera a nota
+venv\Scripts\python.exe analise.py $env:USERPROFILE\Transcricoes\Brutas\reuniao.txt   # só gera o relatório
 venv\Scripts\python.exe observador.py               # observador em primeiro plano (Ctrl+C para sair)
 venv\Scripts\pythonw.exe gravar.py                  # liga/desliga a gravação, como o atalho
 ```
@@ -389,13 +398,17 @@ venv\Scripts\pythonw.exe gravar.py                  # liga/desliga a gravação,
 | `TRANSCRICOES_DIR` | `~/Transcricoes` | Pasta base das cinco pastas de trabalho |
 | `HF_HUB_OFFLINE` | `1` | `0` libera a rede para baixar modelos (o `baixar_modelos.py` já faz isso) |
 | `CLAUDE_BIN` | `~/.local/bin/claude` (`claude.exe` no Windows) | Caminho do Claude Code |
-| `CLAUDE_TIMEOUT` | `900` | Tempo máximo (s) para gerar uma nota |
+| `CLAUDE_TIMEOUT` | `900` | Tempo máximo (s) para o Claude gerar os dados de um relatório |
 
 **[`config.py`](config.py)** — modelo (`large-v3`), `compute_type` (`float16`), idioma (`pt`),
 `BATCH_SIZE` (reduza para 8 se faltar memória na GPU) e extensões aceitas.
 
-**[`prompt.md`](prompt.md)** — as instruções que o Claude segue para escrever a nota. Edite para mudar
-as seções, o tom ou o nível de detalhe.
+**[`prompt.md`](prompt.md)** — as instruções que o Claude segue para extrair os dados do relatório.
+Edite para mudar o tom ou o nível de detalhe; as seções seguem o esquema de [`notas.py`](notas.py).
+
+**[`templates/relatorio.html.j2`](templates/relatorio.html.j2)** — a aparência do relatório. Para ver
+uma mudança sem gastar o plano do Claude, regere a partir dos dados já salvos (veja
+[Regerar um relatório](#regerar-um-relatório-sem-chamar-o-claude)).
 
 **Gravação** — `GRAVACAO_LIMITE` (segundos, padrão 4 h) encerra uma gravação esquecida. No Linux é
 uma variável do [`gravar.sh`](gravar.sh), que também aceita `GRAVACAO_MICROFONE` / `GRAVACAO_SISTEMA`
@@ -407,8 +420,12 @@ para testes; no Windows, coloque no `.env`.
 .
 ├── observador.py       # segundo plano: observa Entrada, processa um arquivo por vez
 ├── transcricao.py      # WhisperX: transcrição, alinhamento e separação de falantes
-├── analise.py          # gera a nota com claude -p
-├── prompt.md           # instruções da nota para o Claude
+├── analise.py          # pede os dados da reunião ao claude -p e gera o relatório
+├── relatorio.py        # monta o relatório HTML a partir dos dados (sem chamar o Claude)
+├── notas.py            # formato dos dados (esquema enviado ao Claude) e validação
+├── falas.py            # lê a transcrição bruta ([00:01:23] Falante 1: ...)
+├── templates/          # modelo do relatório (HTML, CSS e JS embutidos) e a fonte
+├── prompt.md           # instruções do relatório para o Claude
 ├── config.py           # caminhos, modelo, logs e modo offline (escolhe o adaptador do sistema)
 ├── instancia_unica.py  # trava que impede dois observadores ao mesmo tempo
 ├── baixar_modelos.py   # baixa/confere os modelos (usado na instalação)
@@ -423,6 +440,7 @@ para testes; no Windows, coloque no `.env`.
 ├── requirements-dev.txt     # pytest
 ├── requirements-testes.txt  # só o que os testes usam (CI, sem GPU)
 ├── tests/              # testes automáticos (pytest)
+├── exemplos/           # reunião fictícia: transcrição, dados e relatório de exemplo
 ├── .github/workflows/  # testes no Linux e no Windows a cada envio ao GitHub
 ├── .env.example        # modelo do arquivo de credenciais
 ├── CLAUDE.md           # instruções para sessões do Claude Code que desenvolvem o projeto
@@ -430,6 +448,8 @@ para testes; no Windows, coloque no `.env`.
 └── docs/
     ├── PRD.md          # requisitos e tarefas do projeto (versão de trabalho)
     ├── PRD.pdf         # PRD original
+    ├── img/            # imagens do README
+    ├── plano-relatorio-html.md    # passos do relatório em HTML (T13 a T17)
     └── plano-multiplataforma.md   # passos do suporte a Windows (T18 a T24)
 ```
 
@@ -451,10 +471,31 @@ para testes; no Windows, coloque no `.env`.
   sessão em disco, executado fora do repositório (para não carregar o `CLAUDE.md` do projeto), com a
   transcrição via stdin (argumentos no Linux são limitados a 128 KB) e timeout. O conteúdo da
   transcrição é tratado só como dado, nunca como instrução.
-- **Falhas sem perda** — a nota só é gravada inteira (arquivo temporário + rename); o áudio só sai de
-  `Entrada/` depois do sucesso; uma transcrição pronta é reaproveitada se só a nota falhar.
+- **Relatório autocontido** — um único arquivo HTML, com CSS, JavaScript e fonte embutidos e uma
+  política de segurança (CSP) que bloqueia qualquer acesso externo: abre sem internet e não vaza nada.
+  O player só aponta para o áudio em `Processados/`, sem embuti-lo.
+- **Dados antes do HTML** — o Claude devolve dados validados por um esquema (`--json-schema`), não
+  texto livre; horários que não batem com nenhuma fala são descartados. Assim a aparência muda sem
+  chamar o Claude de novo.
+- **Falhas sem perda** — o relatório só é gravado inteiro (arquivo temporário + rename); o áudio só sai
+  de `Entrada/` depois do sucesso; transcrição e dados prontos são reaproveitados se uma etapa
+  seguinte falhar.
 - **Instância única** — trava com `filelock` (nos dois sistemas), liberada automaticamente se o processo morrer.
 - **Log limpo** — formato único, com cor só no terminal; bibliotecas mostram apenas avisos e erros.
+
+## Testes
+
+Os testes não usam GPU nem chamam o Claude:
+
+```bash
+venv/bin/pip install -r requirements-dev.txt && venv/bin/pytest
+```
+
+```powershell
+venv\Scripts\python.exe -m pip install -r requirements-dev.txt; venv\Scripts\python.exe -m pytest
+```
+
+Eles também rodam a cada envio ao GitHub, no Linux e no Windows.
 
 ## Desempenho
 
@@ -462,7 +503,7 @@ Medido numa RTX 3060 (12 GB), com os modelos em cache:
 
 | Medida | Valor |
 |---|---|
-| Áudio de 40 s, do arquivo na `Entrada` até a nota pronta | ~35 s (transcrição ~20 s, nota ~8 s) |
+| Áudio de 40 s, do arquivo na `Entrada` até o relatório pronto | ~35 s (transcrição ~20 s, relatório ~8 s) |
 | VRAM durante a transcrição (`large-v3`, float16) | ~4,8 GB |
 | Download inicial (dependências + modelos) | alguns GB de pacotes + ~5 GB de modelos |
 
@@ -523,12 +564,12 @@ Verifique o driver com `nvidia-smi`. Depois:
 </details>
 
 <details>
-<summary><b>A transcrição saiu, mas a nota não</b></summary>
+<summary><b>A transcrição saiu, mas o relatório não</b></summary>
 
 Veja o motivo no log (`journalctl --user -u transcritor -n 50` no Linux; `logs\transcritor.log` no
 Windows). Causas comuns: Claude Code sem login (rode `claude` uma vez) ou limite do plano atingido. O
 áudio fica em `Entrada/` e a transcrição em `Brutas/`; ao reiniciar o observador (veja
-[Comandos do segundo plano](#comandos-do-segundo-plano)), a nota é gerada reaproveitando a transcrição.
+[Comandos do segundo plano](#comandos-do-segundo-plano)), o relatório é gerado reaproveitando a transcrição.
 </details>
 
 <details>
@@ -582,7 +623,7 @@ transcrição cerca de 4 vezes mais lenta. Rode o script de novo para corrigir.
 - A separação de falantes erra com falas sobrepostas ou vozes parecidas, e os falantes não têm nome
   ("Falante 1", "Falante 2"…), a menos que alguém seja chamado pelo nome na conversa.
 - Termos técnicos podem sair errados na transcrição; o Claude corrige quando o contexto deixa claro.
-- Cada nota consome um pouco do limite do seu plano do Claude.
+- Cada relatório consome um pouco do limite do seu plano do Claude.
 - Exige GPU NVIDIA. Roda no Linux e no Windows; o macOS não é suportado.
 - No Linux, a gravação ainda usa o `gravar.sh`; o `gravar.py` (o mesmo do Windows) ganha um adaptador
   para Linux numa próxima etapa.
@@ -590,7 +631,7 @@ transcrição cerca de 4 vezes mais lenta. Rode o script de novo para corrigir.
 ## Roadmap
 
 - [ ] Renomear falantes automaticamente pelo contexto da conversa
-- [ ] Enviar notas para Notion, Obsidian ou Google Drive
+- [ ] Enviar relatórios para Notion, Obsidian ou Google Drive
 - [x] Suporte a Windows, separando o núcleo (Python) dos adaptadores de cada sistema (gravação,
   atalho, segundo plano e instalação) — veja o [plano](docs/plano-multiplataforma.md)
 - [ ] Gravação do Linux pelo `gravar.py`, no lugar do `gravar.sh`
@@ -622,7 +663,7 @@ Remove-Item -Recurse -Force "$Cache\models--Systran--faster-whisper-large-v3",
     "$Cache\models--pyannote--speaker-diarization-community-1"
 ```
 
-A pasta `Transcricoes`, com as suas gravações e notas, não é apagada.
+A pasta `Transcricoes`, com as suas gravações e relatórios, não é apagada.
 
 ## Licença e créditos
 
@@ -634,7 +675,7 @@ Construído sobre projetos abertos excelentes:
 [OpenAI Whisper](https://github.com/openai/whisper),
 [pyannote.audio](https://github.com/pyannote/pyannote-audio),
 [wav2vec2 em português](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-portuguese)
-e [watchdog](https://github.com/gorakhargosh/watchdog). As notas são geradas com o
+e [watchdog](https://github.com/gorakhargosh/watchdog). Os relatórios são gerados com o
 [Claude Code](https://claude.com/claude-code), da Anthropic.
 
 O projeto foi desenvolvido tarefa a tarefa a partir do [PRD](docs/PRD.md), com o Claude Code como par

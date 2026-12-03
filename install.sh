@@ -128,7 +128,7 @@ EOF
 fi
 
 # --- 4. Claude Code --------------------------------------------------------------
-passo "4/8 Claude Code (gera as notas)"
+passo "4/8 Claude Code (gera os relatórios)"
 if [[ ! -x "$CLAUDE_BIN" ]]; then
     aviso "Claude Code não encontrado em $CLAUDE_BIN"
     if perguntar "Instalar com o instalador oficial (https://claude.ai/install.sh)?"; then
@@ -256,6 +256,6 @@ cat <<EOF
 Como usar:
   • Gravar uma reunião: ${TECLAS_LEGIVEL} para começar e de novo para parar.
   • Ou copie um áudio/vídeo para ~/Transcricoes/Entrada.
-  • As notas aparecem em ~/Transcricoes/Notas.
+  • Os relatórios aparecem em ~/Transcricoes/Notas.
   • Acompanhar o serviço: journalctl --user -u transcritor -f
 EOF

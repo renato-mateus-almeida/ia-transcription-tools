@@ -174,8 +174,16 @@ ponto; o resto do código não pergunta em que sistema está.
 - Modelo WhisperX `large-v3`, `compute_type=float16`, idioma `pt`; liberar memória da GPU após cada arquivo.
 - Pastas: `~/Transcricoes/{Entrada,Brutas,Notas,Processados,logs}` (criadas automaticamente).
 - Transcrição bruta no formato `[00:01:23] Falante 1: ...`.
-- Nota: `AAAA-MM-DD_HHMM_nome-do-arquivo.md`, com as seções Resumo executivo; Decisões tomadas;
-  Tarefas (com responsáveis, quando identificáveis); Pontos técnicos; Dúvidas em aberto.
+- Relatório: `AAAA-MM-DD_HHMM_nome-do-arquivo.html` em `Notas` (T13 a T17), com Resumo executivo;
+  Tarefas; Pontos técnicos; Decisões tomadas; Dúvidas em aberto; transcrição completa e player. Os
+  dados vêm do Claude em JSON (`Brutas/<nome>.json`) e o `relatorio.py` monta o HTML.
+- **Armadilha conhecida (T13):** com `--json-schema`, a resposta do `claude -p --output-format json`
+  vem em `structured_output`, não em `result` (o `analise.py` lê os dois).
+- **Armadilha conhecida (T14):** o template tem uma CSP que bloqueia tudo que é externo. Nada de CDN,
+  fonte ou imagem da internet: CSS, JS e fonte ficam embutidos (a fonte vai em base64).
+- Para mexer no visual, regere a partir dos dados já salvos, sem gastar o plano:
+  `venv/bin/python relatorio.py ~/Transcricoes/Brutas/<nome>.json`. O exemplo fictício fica em
+  `exemplos/` (o print do README em `docs/img/`); nunca versionar reuniões reais.
 - `claude -p` chamado via `subprocess` com timeout e `--allowedTools` mínimo; em falha, registrar
   no log e manter a transcrição bruta.
 - Observador com watchdog (sem polling), um arquivo por vez, mover para `Processados` após sucesso.
