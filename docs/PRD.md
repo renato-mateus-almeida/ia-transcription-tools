@@ -8,7 +8,7 @@
 
 ## 1. Visão geral
 
-Ferramenta pessoal para Linux (Mint/Ubuntu) e Windows que grava reuniões em áudio, transcreve automaticamente com WhisperX (com separação de falantes) e usa o Claude Code em modo não interativo (`claude -p`) para gerar anotações organizadas em Markdown. O usuário só aperta um atalho para começar e parar a gravação; todo o resto acontece sozinho.
+Ferramenta pessoal para Linux (Mint/Ubuntu) e Windows que grava reuniões em áudio, transcreve automaticamente com WhisperX (com separação de falantes) e usa o Claude Code em modo não interativo (`claude -p`) para gerar um relatório organizado em HTML. O usuário só aperta um atalho para começar e parar a gravação; todo o resto acontece sozinho.
 
 O mesmo código roda nos dois sistemas: um **núcleo** em Python (observar a pasta, transcrever, chamar o
 Claude, gerar o relatório) e **adaptadores por sistema** só onde o sistema muda de verdade (captura de
@@ -17,7 +17,7 @@ Claude, gerar o relatório) e **adaptadores por sistema** só onde o sistema mud
 ## 2. Objetivos
 
 - Eliminar o trabalho manual de transcrever e resumir reuniões.
-- Gerar notas com resumo, decisões, tarefas, pontos técnicos e dúvidas em aberto.
+- Gerar um relatório com resumo, decisões, tarefas, pontos técnicos e dúvidas em aberto.
 - Funcionar em segundo plano, iniciando no login, sem intervenção.
 - Projeto versionado no GitHub, sem expor dados sensíveis.
 
@@ -37,7 +37,8 @@ Claude, gerar o relatório) e **adaptadores por sistema** só onde o sistema mud
 4. WhisperX transcreve em português, com diarização.
 5. Transcrição bruta é salva em `~/Transcricoes/Brutas`.
 6. Script chama `claude -p` com a transcrição e um prompt fixo.
-7. Notas em Markdown são salvas em `~/Transcricoes/Notas`.
+7. O Claude devolve os dados da reunião (JSON, guardado em `Brutas`) e o relatório em HTML é salvo em
+   `~/Transcricoes/Notas`.
 8. Arquivo original é movido para `~/Transcricoes/Processados`.
 
 ## 5. Requisitos técnicos
@@ -61,14 +62,15 @@ Claude, gerar o relatório) e **adaptadores por sistema** só onde o sistema mud
 `~` é a pasta do usuário: `/home/<usuário>` no Linux e `C:\Users\<usuário>` no Windows.
 
 - `~/Transcricoes/Entrada` – arquivos aguardando processamento
-- `~/Transcricoes/Brutas` – transcrições brutas
-- `~/Transcricoes/Notas` – notas finais em Markdown
+- `~/Transcricoes/Brutas` – transcrições brutas (`.txt`) e dados do relatório (`.json`)
+- `~/Transcricoes/Notas` – relatórios em HTML
 - `~/Transcricoes/Processados` – arquivos originais já tratados
 - `~/Transcricoes/logs` – logs do serviço
 
-## 7. Formato da nota gerada
+## 7. Formato do relatório gerado
 
-Nome: `AAAA-MM-DD_HHMM_nome-do-arquivo.md`. Seções: Resumo executivo; Decisões tomadas; Tarefas (com responsáveis, quando identificáveis); Pontos técnicos; Dúvidas em aberto. O Claude também deve corrigir termos técnicos mal transcritos.
+Nome: `AAAA-MM-DD_HHMM_nome-do-arquivo.html`, um arquivo único que abre sem internet. Seções: Resumo executivo; Tarefas (com responsáveis e prazos, quando identificáveis); Pontos técnicos; Decisões tomadas; Dúvidas em aberto; e a transcrição completa com player do áudio. Cada item aponta para o momento da conversa, e uma faixa mostra quem falou quando. O Claude também deve corrigir termos técnicos mal transcritos. Exemplo em `exemplos/relatorio-exemplo.html`.
+*Até a T12 a saída era uma nota em Markdown (`.md`); as tarefas T13 a T17 a trocaram pelo relatório em HTML.*
 
 ## 8. Tarefas
 
@@ -227,7 +229,7 @@ Linux. O PR para `main` é aberto quando o usuário pedir.*
 - Diarização erra com falas sobrepostas ou vozes parecidas; falantes não têm nome.
 - Termos técnicos podem sair errados (mitigado pelo Claude).
 - Conflitos de versão entre PyTorch, CUDA e WhisperX na instalação.
-- Cada nota consome do limite do plano do Claude.
+- Cada relatório consome do limite do plano do Claude.
 - Gravações contêm dados sensíveis: nunca versionar.
 - Dois sistemas para manter: uma mudança pode funcionar num e quebrar no outro (mitigado por testes
   automáticos nos dois e por manter as diferenças só nos adaptadores).
