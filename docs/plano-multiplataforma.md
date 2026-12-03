@@ -94,8 +94,7 @@ notificação do Windows (escolhida na tarefa 15). Nenhuma outra dependência no
   `uv pip compile requirements.txt --python-platform x86_64-manylinux_2_28 --python-version 3.12
   --index-strategy unsafe-best-match`: os 119 pacotes batem com os fixados, exceto o `torchcodec`,
   que no Linux vem como `0.7.0+cu128` do índice do PyTorch (mesma versão; o projeto não o usa direto).
-- [ ] Pendente: conferir num Linux real com `venv/bin/pip install --dry-run -r requirements.txt` (a T24
-  também cobre isso, porque o CI instala o `requirements.txt` no Linux).
+- [x] Conferido no CI da T24: `pip install --dry-run -r requirements.txt` resolve no `ubuntu-latest`.
 
 **Commit:** `chore: requirements com marcadores por sistema (T18)`
 
@@ -184,7 +183,7 @@ funciona; no Linux, o `pip --dry-run` resolve as mesmas versões de antes.
 **Arquivos:** nenhum (teste).
 
 - [x] `pytest` passa no Windows (67 testes).
-- [ ] Pendente: `pytest` no Linux (sem máquina Linux disponível; a T24 cobre isso no CI).
+- [x] `pytest` no Linux: passa no CI da T24 (`ubuntu-latest`).
 - [x] Baixar os modelos no Windows (`baixar_modelos.py`) e rodar `observador.py` à mão. Exigiu ligar
   o Modo de Desenvolvedor (`WinError 1314`, ver `CLAUDE.md`).
 - [x] Copiar um áudio de teste para `Entrada` e conferir: `.txt` em `Brutas`, `.html` em `Notas`
@@ -391,17 +390,17 @@ for encerrado.
 
 **Arquivos:** `README.md`.
 
-- [ ] Requisitos, instalação, uso, comandos do segundo plano, solução de problemas e desinstalação,
+- [x] Requisitos, instalação, uso, comandos do segundo plano, solução de problemas e desinstalação,
   cada um com a parte do Linux e a do Windows.
-- [ ] Tirar o aviso de "Windows em desenvolvimento".
+- [x] Tirar o aviso de "Windows em desenvolvimento".
 
 **Commit:** `docs: README para Linux e Windows (T24)`
 
 ### Tarefa 22: testes automáticos nos dois sistemas
 
-**Arquivos:** novo `.github/workflows/testes.yml`.
+**Arquivos:** novos `.github/workflows/testes.yml` e `requirements-testes.txt`.
 
-- [ ] GitHub Actions rodando o `pytest` em `ubuntu-latest` e `windows-latest` (os testes não usam GPU
+- [x] GitHub Actions rodando o `pytest` em `ubuntu-latest` e `windows-latest` (os testes não usam GPU
   nem chamam o Claude; instalar só o necessário para eles).
 
 **Commit:** `ci: testes no Linux e no Windows (T24)`
@@ -410,7 +409,7 @@ for encerrado.
 
 **Arquivos:** `docs/PRD.md`, `CLAUDE.md`.
 
-- [ ] Marcar as tarefas no PRD e atualizar o `CLAUDE.md` com o que mudou.
+- [x] Marcar as tarefas no PRD e atualizar o `CLAUDE.md` com o que mudou.
 - [ ] Abrir o PR de `feat/multiplataforma` para `main` (quando o usuário pedir).
 
 **Commit:** `docs: marca T24 no PRD (T24)`

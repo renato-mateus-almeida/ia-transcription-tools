@@ -2,8 +2,9 @@
 
 > Versão de trabalho em Markdown, convertida de `docs/PRD.pdf` (o original, que cobre só o Linux).
 > O status das tarefas (ex.: `T1 ✅`) é marcado **neste arquivo**.
-> O suporte a Windows (T18 a T24) foi acrescentado depois do PDF e está em desenvolvimento na branch
-> `feat/multiplataforma`; os passos estão em `docs/plano-multiplataforma.md`.
+> O suporte a Windows (T18 a T24) foi acrescentado depois do PDF, na branch `feat/multiplataforma`;
+> os passos estão em `docs/plano-multiplataforma.md`. Falta só a gravação do Linux pelo `gravar.py`
+> (tarefas 10 a 12 da T20), que precisa de uma máquina Linux.
 
 ## 1. Visão geral
 
@@ -178,8 +179,7 @@ Trocar a trava `fcntl` por `filelock`, usar UTF-8 explícito na chamada ao `clau
 caminho padrão do Claude Code por sistema e encerrar o observador corretamente no Windows.
 **Pronto quando:** os testes passam nos dois sistemas e um áudio jogado em `Entrada` no Windows gera o
 relatório HTML sozinho.
-*Concluída no Windows (testes e ponta a ponta). Os testes no Linux ainda precisam rodar num Linux
-real ou no CI da T24.*
+*Concluída no Windows (testes e ponta a ponta). No Linux, os testes passam no CI da T24.*
 
 ### T20 — Gravação modular (Linux)
 
@@ -213,11 +213,14 @@ a transcrição cerca de 4 vezes mais lenta).*
 *Concluída: `install.ps1` instalou do zero numa cópia limpa (~7 min) seguindo só o README; rodado de
 novo, só confere o que já existe (~9 s). Na instalação real, atualizou a tarefa `Transcritor` e o atalho.*
 
-### T24 — Documentação e testes nos dois sistemas
+### T24 ✅ — Documentação e testes nos dois sistemas
 
 README com instalação e uso no Linux e no Windows; testes automáticos (GitHub Actions) nos dois
 sistemas; PR da branch `feat/multiplataforma` para `main`.
 **Pronto quando:** os testes automáticos passam nos dois sistemas e o README cobre os dois.
+*Concluída: o README cobre os dois sistemas e o CI (`.github/workflows/testes.yml`) passou no
+`ubuntu-latest` e no `windows-latest`, além de conferir que o `requirements.txt` completo resolve no
+Linux. O PR para `main` é aberto quando o usuário pedir.*
 
 ## 9. Riscos e limitações
 

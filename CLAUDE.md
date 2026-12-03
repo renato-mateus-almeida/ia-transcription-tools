@@ -4,7 +4,9 @@ Ferramenta pessoal que grava reuniões (microfone + áudio do sistema) com um at
 transcreve com WhisperX (português, com diarização via pyannote) e usa `claude -p` para gerar
 um relatório em HTML (resumo, decisões, tarefas, pontos técnicos, dúvidas). Roda em segundo plano
 observando `~/Transcricoes/Entrada`: no Linux como serviço de usuário do systemd; no Windows como
-tarefa do Agendador de Tarefas (em desenvolvimento, T18 a T24, branch `feat/multiplataforma`).
+tarefa do Agendador de Tarefas (T18 a T24, branch `feat/multiplataforma`). Falta só a gravação do Linux
+pelo `gravar.py` (tarefas 10 a 12 da T20), que precisa de uma máquina Linux; até lá o Linux usa o
+`gravar.sh`.
 
 Arquitetura: **núcleo único em Python** e **adaptadores por sistema** só para captura de áudio, aviso
 na tela, atalho, segundo plano e instalação. A escolha do adaptador por `sys.platform` fica num único
@@ -100,7 +102,15 @@ ponto; o resto do código não pergunta em que sistema está.
 - Comandos com `sudo` (ex.: `apt install`) são executados pelo usuário no terminal dele;
   o Claude informa o comando exato e depois verifica o resultado.
 
-## Ambiente — Windows (em preparação, T18)
+## Testes automáticos (T24)
+
+- `.github/workflows/testes.yml` roda o `pytest` em `ubuntu-latest` e `windows-latest` a cada push e
+  PR, instalando só o `requirements-testes.txt` (sem GPU, WhisperX nem Claude). Um job extra confere
+  que o `requirements.txt` completo resolve no Linux (`pip install --dry-run`).
+- Teste novo que importe outra biblioteca: acrescentá-la ao `requirements-testes.txt` (a versão vem do
+  `requirements.txt` via `-c`). Testes que só valem num sistema usam `skipif`/`importorskip`.
+
+## Ambiente — Windows
 
 - Windows 11 Pro; mesma GPU (RTX 3060 12 GB), driver NVIDIA 610.88.
 - Projeto em `C:\Users\<usuário>\projetos\IA\ia-transcription-tools`; pastas de trabalho em
