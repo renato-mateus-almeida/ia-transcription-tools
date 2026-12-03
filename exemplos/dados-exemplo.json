@@ -1,0 +1,131 @@
+{
+  "versao": 1,
+  "data_reuniao": "2026-11-30T15:00:00",
+  "duracao": 2280,
+  "arquivo_origem": null,
+  "notas": {
+    "titulo": "Plano de migração do checkout para a nova API de pagamentos",
+    "participantes": [
+      {
+        "rotulo": "Falante 1",
+        "nome": null
+      },
+      {
+        "rotulo": "Falante 2",
+        "nome": null
+      },
+      {
+        "rotulo": "Falante 3",
+        "nome": "Bruno"
+      },
+      {
+        "rotulo": "Falante 4",
+        "nome": null
+      },
+      {
+        "rotulo": "Falante 5",
+        "nome": null
+      }
+    ],
+    "resumo": "A reunião fechou o plano e as datas da migração do checkout para a nova API de pagamentos. A virada será gradual: a API antiga fica em paralelo por duas semanas e a liberação é feita por loja, com feature flag. Para reduzir cobranças duplicadas, o timeout do gateway cai de 30 s para 8 s, com retry e idempotency key obrigatória em todas as chamadas de cobrança. Também foram discutidos uma fila RabbitMQ com dead-letter para webhooks, log estruturado e um índice novo no PostgreSQL, que deve ser criado antes de tudo. O estorno ficou para a próxima sprint. Seguem pendentes o parcelado sem juros e quem aprova a mudança de SLA no financeiro.",
+    "tarefas": [
+      {
+        "descricao": "Agendar com o time de infra a janela de deploy do índice em payments",
+        "responsavel": "Falante 1",
+        "prazo": "até dia vinte e sete",
+        "momento": "00:29:10"
+      },
+      {
+        "descricao": "Criar a flag checkout_nova_api no LaunchDarkly",
+        "responsavel": "Falante 1",
+        "prazo": "qua., 02/12",
+        "momento": "00:04:50"
+      },
+      {
+        "descricao": "Entregar testes de contrato da idempotency key no endpoint de charges",
+        "responsavel": "Bruno",
+        "prazo": "sex., 04/12",
+        "momento": "00:12:45"
+      },
+      {
+        "descricao": "Levantar quantos timeouts o gateway teve nos últimos 30 dias, como base de comparação",
+        "responsavel": null,
+        "prazo": null,
+        "momento": "00:17:30"
+      },
+      {
+        "descricao": "Perguntar ao gateway se a API nova aceita parcelado sem juros em todas as bandeiras",
+        "responsavel": "Falante 2",
+        "prazo": null,
+        "momento": "00:22:10"
+      },
+      {
+        "descricao": "Descobrir quem aprova no financeiro a mudança de SLA",
+        "responsavel": null,
+        "prazo": "próxima reunião",
+        "momento": "00:34:45"
+      },
+      {
+        "descricao": "Atualizar o runbook de incidentes de pagamento com o rastreamento por log",
+        "responsavel": "Falante 2",
+        "prazo": null,
+        "momento": "00:25:30"
+      }
+    ],
+    "pontos_tecnicos": [
+      {
+        "tema": "Timeout, retry e idempotência",
+        "detalhe": "Hoje o timeout do gateway é de 30 s e gera cobrança duplicada quando o cliente clica de novo em pagar. O novo valor é 8 s, com retry exponencial de no máximo 3 tentativas. A idempotency key é um UUID v4 gerado no cliente e guardado por 24 h no Redis. O timeout pode ser sobrescrito por loja com a variável PAYMENTS_GATEWAY_TIMEOUT_MS_OVERRIDE_BY_STORE.",
+        "momento": "00:10:10"
+      },
+      {
+        "tema": "Índice no PostgreSQL",
+        "detalhe": "Criar na tabela payments um índice por order_id e status, antes da migração, para não deixar lenta a consulta de conciliação. Usar CREATE INDEX CONCURRENTLY para não travar a tabela em produção. O índice também é pré-requisito para a regressão completa.",
+        "momento": "00:28:10"
+      },
+      {
+        "tema": "Rollout gradual com feature flag",
+        "detalhe": "A API antiga fica em paralelo por duas semanas e a liberação é feita por loja via LaunchDarkly, começando por uma loja piloto. O client novo já está em homologação.",
+        "momento": "00:02:15"
+      },
+      {
+        "tema": "Webhooks com RabbitMQ e dead-letter",
+        "detalhe": "Fila no RabbitMQ para não perder notificações. O que falhar 3 vezes vai para a dead-letter e dispara um alerta. Um job relê essa fila a cada 15 minutos e reenvia na ordem, logando cada tentativa com o order_id.",
+        "momento": "00:19:30"
+      },
+      {
+        "tema": "Log estruturado",
+        "detalhe": "Log em JSON com o order_id em todos os eventos, para rastrear um pedido inteiro no Datadog.",
+        "momento": "00:23:50"
+      }
+    ],
+    "decisoes": [
+      {
+        "texto": "Fazer a migração gradual, por loja, com feature flag e a API antiga em paralelo por duas semanas.",
+        "momento": "00:04:50"
+      },
+      {
+        "texto": "Usar idempotency key em todas as chamadas de cobrança, sem exceção.",
+        "momento": "00:10:55"
+      },
+      {
+        "texto": "Deixar o estorno para a próxima sprint.",
+        "momento": "00:18:00"
+      },
+      {
+        "texto": "Criar o índice em payments antes de todas as outras etapas.",
+        "momento": "00:29:10"
+      }
+    ],
+    "duvidas": [
+      {
+        "texto": "A API nova aceita parcelado sem juros em todas as bandeiras?",
+        "momento": "00:21:30"
+      },
+      {
+        "texto": "Quem aprova hoje no financeiro a mudança de SLA causada pelo novo timeout? (antes era o Marcos, que mudou de área)",
+        "momento": "00:32:40"
+      }
+    ]
+  }
+}
