@@ -72,12 +72,15 @@ def test_formatar_momento():
 
 
 def test_duracao_do_audio(monkeypatch):
+    audio = Path("/x/reuniao.mp3")  # o separador depende do sistema: comparar com str(audio)
+
     def ok(comando, **kwargs):
-        assert comando[0] == "ffprobe" and comando[-1] == "/x/reuniao.mp3"
+        assert comando[0] == "ffprobe" and comando[-1] == str(audio)
+        assert kwargs["encoding"] == "utf-8"
         return subprocess.CompletedProcess(comando, 0, stdout="2280.5\n", stderr="")
 
     monkeypatch.setattr(relatorio.subprocess, "run", ok)
-    assert duracao_do_audio(Path("/x/reuniao.mp3")) == 2280.5
+    assert duracao_do_audio(audio) == 2280.5
 
     for erro in (subprocess.CalledProcessError(1, "ffprobe"), OSError("sem ffprobe")):
         def falha(comando, erro=erro, **kwargs):

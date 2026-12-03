@@ -78,7 +78,7 @@ def _chamar_claude_dados(texto: str, data: datetime) -> dict:
                f"<transcricao>\n{texto}\n</transcricao>\n")
     try:
         proc = subprocess.run(
-            comando, input=entrada, capture_output=True, text=True,
+            comando, input=entrada, capture_output=True, text=True, encoding="utf-8",
             timeout=config.CLAUDE_TIMEOUT, cwd=config.BASE_DIR, env=_ambiente_limpo(),
         )
     except subprocess.TimeoutExpired:

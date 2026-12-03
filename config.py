@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import logging
 import os
+import signal
+import subprocess
 import sys
+import tempfile
 import warnings
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -28,6 +31,47 @@ os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")  # sem telemetria do Hugg
 os.environ.setdefault("PYANNOTE_METRICS_ENABLED", "0")  # pyannote 4 envia métricas por padrão
 os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")     # ONNX Runtime (Microsoft) envia telemetria 1DS
 
+# --- Sistema operacional -----------------------------------------------------
+# Único ponto do núcleo que pergunta em que sistema está rodando.
+NO_WINDOWS = sys.platform == "win32"
+# Como conferir o observador em segundo plano: serviço systemd (Linux) ou tarefa do Agendador (Windows).
+COMO_CONFERIR_O_SEGUNDO_PLANO = (
+    "Get-ScheduledTask -TaskName Transcritor" if NO_WINDOWS else "systemctl --user status transcritor"
+)
+# Sinais que o sistema entrega para pedir o encerramento do observador. O Windows não manda SIGTERM
+# entre processos: lá só chegam Ctrl+C (SIGINT) e Ctrl+Break (SIGBREAK).
+SINAIS_DE_ENCERRAMENTO = (
+    (signal.SIGINT, signal.SIGBREAK) if NO_WINDOWS else (signal.SIGTERM, signal.SIGINT)
+)
+
+
+# --- Processos sem tela (T22) --------------------------------------------------
+# No Windows, o observador (tarefa agendada) e a gravação (atalho) rodam com pythonw, sem tela:
+# sys.stdout e sys.stderr ficam None, e cada programa de console chamado (ffmpeg, ffprobe, claude)
+# abriria uma janela própria na frente do usuário.
+class _ProcessoSemJanela(subprocess.Popen):
+    """Todo programa chamado, inclusive pelas bibliotecas (ex.: o ffmpeg do WhisperX), roda sem janela."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        kwargs["creationflags"] = kwargs.get("creationflags", 0) | subprocess.CREATE_NO_WINDOW
+        super().__init__(*args, **kwargs)
+
+
+def _esconder_janelas_dos_programas_chamados() -> None:
+    """Troca o Popen do módulo subprocess; subprocess.run e as bibliotecas usam o trocado."""
+    if NO_WINDOWS:
+        subprocess.Popen = _ProcessoSemJanela
+
+
+def _saida_ou_descarte(saida):
+    """A saída da tela, ou um descarte quando não há tela (bibliotecas que escrevem nela não quebram)."""
+    return saida if saida is not None else open(os.devnull, "w", encoding="utf-8")
+
+
+_esconder_janelas_dos_programas_chamados()
+sys.stdout = _saida_ou_descarte(sys.stdout)
+sys.stderr = _saida_ou_descarte(sys.stderr)
+
 # --- Pastas (PRD, seção 6) ---------------------------------------------------
 # TRANSCRICOES_DIR no .env permite trocar a base (ex.: testes numa pasta temporária).
 BASE_DIR = Path(os.getenv("TRANSCRICOES_DIR") or "~/Transcricoes").expanduser()
@@ -37,6 +81,17 @@ NOTAS = BASE_DIR / "Notas"              # relatórios finais em HTML
 PROCESSADOS = BASE_DIR / "Processados"  # arquivos originais já tratados
 LOGS = BASE_DIR / "logs"                # logs do serviço
 PASTAS = (ENTRADA, BRUTAS, NOTAS, PROCESSADOS, LOGS)
+
+# --- Gravação (T9, T20) ------------------------------------------------------
+# Arquivo que existe enquanto há gravação. No Linux fica em XDG_RUNTIME_DIR (não troque essa variável
+# em testes: o PipeWire depende dela; use GRAVACAO_ESTADO). No Windows fica na pasta temporária.
+GRAVACAO_ESTADO = Path(
+    os.getenv("GRAVACAO_ESTADO")
+    or Path(os.getenv("XDG_RUNTIME_DIR") or tempfile.gettempdir()) / "transcritor-gravacao"
+)
+GRAVACAO_LIMITE = float(os.getenv("GRAVACAO_LIMITE") or 4 * 60 * 60)  # segundos (4 horas)
+LOG_GRAVACAO = LOGS / "gravacao.log"
+ATALHO_GRAVACAO = "Ctrl+Shift+Alt+F7"
 
 # --- WhisperX (PRD, seção 5) -------------------------------------------------
 MODELO = "large-v3"
@@ -51,8 +106,21 @@ EXTENSOES_VIDEO = frozenset({".mp4", ".mkv", ".webm", ".mov", ".avi"})
 EXTENSOES_ACEITAS = EXTENSOES_AUDIO | EXTENSOES_VIDEO
 
 # --- Claude Code (T7) --------------------------------------------------------
-# Caminho fixo: o serviço systemd não tem ~/.local/bin no PATH.
-CLAUDE_BIN = Path(os.getenv("CLAUDE_BIN") or "~/.local/bin/claude").expanduser()
+# Caminho fixo: o segundo plano (systemd ou Agendador de Tarefas) não tem ~/.local/bin no PATH.
+CLAUDE_PADRAO_LINUX = "~/.local/bin/claude"
+CLAUDE_PADRAO_WINDOWS = "~/.local/bin/claude.exe"  # onde o instalador oficial o coloca
+
+
+def claude_padrao(no_windows: bool) -> str:
+    return CLAUDE_PADRAO_WINDOWS if no_windows else CLAUDE_PADRAO_LINUX
+
+
+def caminho_do_claude(escolhido_no_env: str | None, no_windows: bool) -> Path:
+    """O CLAUDE_BIN do .env, se houver; senão, onde o instalador oficial põe o Claude Code no sistema."""
+    return Path(escolhido_no_env or claude_padrao(no_windows)).expanduser()
+
+
+CLAUDE_BIN = caminho_do_claude(os.getenv("CLAUDE_BIN"), NO_WINDOWS)
 CLAUDE_TIMEOUT = int(os.getenv("CLAUDE_TIMEOUT") or 900)  # segundos (15 min)
 PROMPT_ARQUIVO = PROJETO_DIR / "prompt.md"
 

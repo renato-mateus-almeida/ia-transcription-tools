@@ -1,0 +1,11 @@
+# Só o que os testes importam: sem GPU, sem WhisperX e sem Claude (usado pelo CI, .github/workflows).
+# As versões vêm do requirements.txt, que vale como restrição (-c): o CI testa as mesmas versões da instalação.
+-c requirements.txt
+-r requirements-dev.txt
+filelock
+Jinja2
+numpy
+python-dotenv
+watchdog
+colorama ; sys_platform == "win32"
+PyAudioWPatch ; sys_platform == "win32"

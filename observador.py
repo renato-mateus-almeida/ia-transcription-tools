@@ -1,7 +1,8 @@
 """Observador da pasta Entrada: transcreve, gera o relatório HTML e move o original para Processados.
 
-É o programa que o serviço systemd executa (T10).
-Rodar:  venv/bin/python observador.py      (Ctrl+C para parar)
+É o programa que o segundo plano executa: serviço systemd no Linux (T10), tarefa agendada
+"Transcritor" no Windows (T22, roda com pythonw, sem tela).
+Rodar:  venv/bin/python observador.py   ou   venv\\Scripts\\python.exe observador.py   (Ctrl+C para parar)
 
 - Detecta arquivos novos via inotify (watchdog), sem polling da pasta.
 - Processa um arquivo por vez, em ordem de chegada; ao iniciar, trata os pendentes.
@@ -12,9 +13,7 @@ Rodar:  venv/bin/python observador.py      (Ctrl+C para parar)
 
 from __future__ import annotations
 
-import fcntl
 import logging
-import os
 import queue
 import shutil
 import signal
@@ -29,6 +28,7 @@ from watchdog.observers import Observer
 
 import config
 from analise import ErroAnalise, gerar_nota
+from instancia_unica import InstanciaUnica
 from transcricao import transcrever
 
 log = logging.getLogger("observador")
@@ -164,26 +164,28 @@ class Manipulador(FileSystemEventHandler):
             self.fila.adicionar(Path(evento.src_path))
 
 
-def adquirir_trava():
-    """Garante um único observador por vez (ex.: o serviço e um manual não processam em dobro).
+def adquirir_trava() -> InstanciaUnica | None:
+    """Garante um único observador por vez (ex.: o de segundo plano e um manual não processam em dobro).
 
-    Usa flock: o sistema libera a trava sozinho se o processo morrer. Retorna o arquivo aberto
-    (manter a referência viva enquanto o observador roda) ou None se outro já estiver rodando.
+    Retorna a trava tomada (manter a referência viva enquanto o observador roda) ou None se outro
+    observador já estiver rodando.
     """
-    arquivo = open(config.BASE_DIR / ".observador.lock", "a+")
-    try:
-        fcntl.flock(arquivo, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        arquivo.seek(0)
-        outro = arquivo.read().strip()
-        arquivo.close()
-        log.error("Já existe um observador rodando (PID %s). Se for o serviço, veja: "
-                  "systemctl --user status transcritor", outro or "?")
-        return None
-    arquivo.truncate(0)
-    arquivo.write(str(os.getpid()))
-    arquivo.flush()
-    return arquivo
+    trava = InstanciaUnica(config.BASE_DIR)
+    if trava.tomar():
+        return trava
+    avisar_observador_ja_rodando(trava)
+    return None
+
+
+def avisar_observador_ja_rodando(trava: InstanciaUnica) -> None:
+    log.error("Já existe um observador rodando (PID %s). Se for o de segundo plano, confira com: %s",
+              trava.pid_de_quem_segura(), config.COMO_CONFERIR_O_SEGUNDO_PLANO)
+
+
+def parar_ao_receber_sinal_de_encerramento(parar: threading.Event) -> None:
+    """Cada sinal de encerramento do sistema (Ctrl+C, systemctl stop...) liga o pedido de parada."""
+    for sinal in config.SINAIS_DE_ENCERRAMENTO:
+        signal.signal(sinal, lambda *_: parar.set())
 
 
 def main() -> int:
@@ -209,8 +211,7 @@ def main() -> int:
         fila.adicionar(p)
 
     parar = threading.Event()
-    signal.signal(signal.SIGTERM, lambda *_: parar.set())  # systemctl stop
-    signal.signal(signal.SIGINT, lambda *_: parar.set())   # Ctrl+C
+    parar_ao_receber_sinal_de_encerramento(parar)
     try:
         while not parar.is_set() and observador.is_alive():
             parar.wait(1)
